@@ -120,7 +120,7 @@ select,.inp{background:var(--card);border:1px solid var(--line);border-radius:12
     <div class="card kpi" style="background:light-dark(#f2fbf4,#122a1b)"><div><div class="t">إجمالي المبيعات</div><div class="v num" id="kSales">—</div><div class="bar" style="background:var(--green)"></div></div><div class="ic" style="background:#22b14c"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v4c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 10v4c0 1.7 3.1 3 7 3s7-1.3 7-3v-4M5 14v4c0 1.7 3.1 3 7 3s7-1.3 7-3v-4"/></svg></div></div>
     <div class="card kpi"><div><div class="t">عدد العملاء</div><div class="v num" id="kCust">—</div><div class="bar" style="background:var(--blue)"></div></div><div class="ic" style="background:var(--blue)"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="8" r="3.5"/><circle cx="5.5" cy="9.5" r="2.5"/><circle cx="18.5" cy="9.5" r="2.5"/><path d="M5 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5zM0.5 19c0-3 2-4.8 4.6-5-1.1 1.4-1.6 3-1.6 5zM23.5 19c0-3-2-4.8-4.6-5 1.1 1.4 1.6 3 1.6 5z"/></svg></div></div>
     <div class="card kpi" style="background:light-dark(#fff8f0,#2e2112)"><div><div class="t">عدد الأصناف</div><div class="v num" id="kItems">—</div><div class="bar" style="background:var(--orange)"></div></div><div class="ic" style="background:var(--orange)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10"/></svg></div></div>
-    <div class="card kpi"><div><div class="t">عدد الشركات</div><div class="v num" id="kComp">—</div><div class="bar" style="background:var(--purple)"></div></div><div class="ic" style="background:var(--purple)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 21V5l8-3v19M12 9h8v12M2 21h20M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/></svg></div></div>
+    <div class="card kpi" style="background:light-dark(#fff5f5,#2e1616)"><div><div class="t">عملاء خارج القائمة</div><div class="v num" id="kOut">—</div><div class="num" id="kOutV" style="font-weight:700;color:var(--red);font-size:15px"></div><div class="bar" style="background:var(--red)"></div></div><div class="ic" style="background:var(--red)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M19 8v5M19 16.5v.5"/></svg></div></div>
   </section>
 
 <style>
@@ -143,6 +143,7 @@ select,.inp{background:var(--card);border:1px solid var(--line);border-radius:12
 .wrap{max-height:430px;overflow:auto;border:1px solid var(--line);border-radius:10px}
 .pill{display:inline-block;border-radius:8px;padding:2px 12px;font-weight:700;font-size:14px;white-space:nowrap}
 .pill.y{background:light-dark(#d9f7de,#173d22);color:light-dark(#137a2c,#7ee29a)}
+.pill.x{background:light-dark(#fff0e0,#3d2a12);color:light-dark(#d9480f,#ffb37a)}
 .pill.n{background:light-dark(#ffe0e0,#4a1c1c);color:light-dark(#c92a2a,#ff9b9b)}
 .more{display:block;margin:10px auto 0}
 .empty{color:var(--mut);text-align:center;padding:30px 10px}
@@ -164,7 +165,7 @@ select,.inp{background:var(--card);border:1px solid var(--line);border-radius:12
     <div class="col">
       <div class="card box">
         <div class="bhead"><h2 id="custTitle">قائمة العملاء</h2><div class="search"><input class="inp" id="q" type="search" placeholder="بحث عن عميل …" aria-label="بحث عن عميل"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></div></div>
-        <div class="chips" id="chips"><button class="chip" data-f="all" aria-pressed="true">الكل</button><button class="chip" data-f="y" aria-pressed="false">مباع لهم</button><button class="chip" data-f="n" aria-pressed="false">غير مباع لهم</button></div>
+        <div class="chips" id="chips"><button class="chip" data-f="all" aria-pressed="true">الكل</button><button class="chip" data-f="y" aria-pressed="false">مباع لهم</button><button class="chip" data-f="n" aria-pressed="false">غير مباع لهم</button><button class="chip" data-f="x" aria-pressed="false">خارج القائمة</button></div>
         <div class="wrap"><table class="tbl"><thead><tr><th>#</th><th>اسم العميل</th><th>الشركة</th><th>المبيعات</th><th>حالة البيع</th></tr></thead><tbody id="custBody"><tr><td colspan="5" class="empty">جارٍ التحميل…</td></tr></tbody></table></div>
         <button class="btn ghost more hide" id="moreBtn">عرض المزيد</button>
       </div>
@@ -202,27 +203,26 @@ function compute(){
   const pm=period==='all'?-1:D.months.indexOf(period);
   for(const r of D.rows){if(pm>=0&&r[3]!==pm)continue;val[r[0]]+=r[5];qty[r[0]]+=r[4];total+=r[5];if(r[4]||r[5])items.add(r[2]);sec.set(r[1],(sec.get(r[1])||0)+r[5])}
   const sold=i=>val[i]!==0||qty[i]!==0;
-  let ny=0;for(let i=0;i<nC;i++)if(sold(i))ny++;
-  const comps=new Set(D.customers.map(c=>c[1]).filter(Boolean));
-  return{val,qty,total,items:items.size,sec,ny,nn:nC-ny,sold,pm,comps:comps.size};
+  let ny=0,nl=0,nx=0,vx=0;for(let i=0;i<nC;i++){if(D.customers[i][3]){if(sold(i)){nx++;vx+=val[i]}}else{nl++;if(sold(i))ny++}}
+  return{val,qty,total,items:items.size,sec,ny,nn:nl-ny,nl,nx,vx,sold,pm};
 }
 function render(){
   if(!DATA||!DATA.customers.length){
-    ['kSales','kCust','kItems','kComp'].forEach(k=>$(k).textContent='—');
+    ['kSales','kCust','kItems','kOut'].forEach(k=>$(k).textContent='—');$('kOutV').textContent='';
     $('custBody').innerHTML='<tr><td colspan="5" class="empty">'+(ADMIN?'ارفع ملفات Excel وانشرها لتظهر الأرقام هنا.':'لا توجد بيانات منشورة بعد.')+'</td></tr>';
     $('donut').innerHTML='';$('leg').innerHTML='';$('bars').innerHTML='';$('blab').innerHTML='';$('custTitle').textContent='قائمة العملاء';$('moreBtn').classList.add('hide');$('detail').classList.add('hide');return;
   }
   const C=compute(),D=DATA;
   $('kSales').innerHTML=esc(fmt(C.total))+' <small>جنيه</small>';
-  $('kCust').textContent=fmt(D.customers.length);$('kItems').textContent=fmt(C.items);$('kComp').textContent=fmt(C.comps);
-  $('custTitle').textContent='قائمة العملاء ( '+fmt(D.customers.length)+' عميل )';
+  $('kCust').textContent=fmt(C.nl);$('kItems').textContent=fmt(C.items);$('kOut').textContent=fmt(C.nx);$('kOutV').textContent=fmt(C.vx)+' جنيه';
+  $('custTitle').textContent='قائمة العملاء ( '+fmt(C.nl)+' عميل'+(C.nx?' + '+fmt(C.nx)+' خارج القائمة':'')+' )';
   // table
   const ql=query.trim().toLowerCase(),list=[];
-  D.customers.forEach((c,i)=>{const s=C.sold(i);if(filter==='y'&&!s)return;if(filter==='n'&&s)return;if(ql&&!(c[0]+' '+c[1]+' '+(c[2]||'')).toLowerCase().includes(ql))return;list.push(i)});
-  $('custBody').innerHTML=list.length?list.slice(0,shown).map((i,k)=>{const c=D.customers[i],s=C.sold(i);return '<tr data-i="'+i+'"'+(i===selCust?' class="sel"':'')+'><td>'+(k+1)+'</td><td class="r">'+esc(c[0])+'</td><td>'+esc(c[1]||'—')+'</td><td class="num">'+esc(fmt(C.val[i]))+'</td><td><span class="pill '+(s?'y':'n')+'">'+(s?'مباع لهم':'غير مباع لهم')+'</span></td></tr>'}).join(''):'<tr><td colspan="5" class="empty">لا توجد نتائج.</td></tr>';
+  D.customers.forEach((c,i)=>{const s=C.sold(i),ox=!!c[3];if(ox&&!s)return;if(filter==='y'&&(!s||ox))return;if(filter==='n'&&(s||ox))return;if(filter==='x'&&!ox)return;if(ql&&!(c[0]+' '+c[1]+' '+(c[2]||'')).toLowerCase().includes(ql))return;list.push(i)});
+  $('custBody').innerHTML=list.length?list.slice(0,shown).map((i,k)=>{const c=D.customers[i],s=C.sold(i);return '<tr data-i="'+i+'"'+(i===selCust?' class="sel"':'')+'><td>'+(k+1)+'</td><td class="r">'+esc(c[0])+'</td><td>'+esc(c[1]||'—')+'</td><td class="num">'+esc(fmt(C.val[i]))+'</td><td><span class="pill '+(c[3]?'x':s?'y':'n')+'">'+(c[3]?'خارج القائمة':s?'مباع لهم':'غير مباع لهم')+'</span></td></tr>'}).join(''):'<tr><td colspan="5" class="empty">لا توجد نتائج.</td></tr>';
   $('moreBtn').classList.toggle('hide',list.length<=shown);
   // donut
-  const n=D.customers.length,py=n?C.ny/n:0,R=70,L=2*Math.PI*R;
+  const n=C.nl,py=n?C.ny/n:0,R=70,L=2*Math.PI*R;
   $('donut').innerHTML='<circle cx="100" cy="100" r="'+R+'" fill="none" stroke="#e03131" stroke-width="36"/><circle cx="100" cy="100" r="'+R+'" fill="none" stroke="#1e9e3e" stroke-width="36" stroke-dasharray="'+(L*py)+' '+L+'" transform="rotate(-90 100 100)"/><text x="100" y="98" text-anchor="middle" font-size="26" font-weight="800" fill="currentColor">'+esc(fmt(n))+'</text><text x="100" y="124" text-anchor="middle" font-size="17" fill="currentColor">عميل</text>';
   const pc=x=>n?(x/n*100).toFixed(1)+'%':'0%';
   $('leg').innerHTML='<div><i style="background:#1e9e3e"></i>مباع لهم <b class="num">'+fmt(C.ny)+'</b> <span class="num" style="color:var(--mut)">('+pc(C.ny)+')</span></div><div><i style="background:#e03131"></i>غير مباع لهم <b class="num">'+fmt(C.nn)+'</b> <span class="num" style="color:var(--mut)">('+pc(C.nn)+')</span></div>';
@@ -362,18 +362,18 @@ function build(){
   const cell=(r,i)=>i>=0?String(r[i]??'').trim():'';
   const customers=[],byKey=new Map();
   const key=(code,name)=>code?'c:'+norm(code):'n:'+norm(name);
-  const addC=(name,company,code)=>{const k=key(code,name);if(byKey.has(k))return byKey.get(k);const i=customers.length;customers.push([name,company,code]);byKey.set(k,i);if(code&&name)byKey.set('n:'+norm(name),i);return i};
+  const addC=(name,company,code,out)=>{const k=key(code,name);if(byKey.has(k))return byKey.get(k);const i=customers.length;customers.push(out?[name,company,code,1]:[name,company,code]);byKey.set(k,i);if(code&&name)byKey.set('n:'+norm(name),i);return i};
   if(UP.cust){const{rows,map}=UP.cust;for(const r of rows){const n=cell(r,map.name);if(n)addC(n,cell(r,map.company),cell(r,map.code))}}
-  else if(DATA){for(const c of DATA.customers)addC(c[0],c[1],c[2])}
+  else if(DATA){for(const c of DATA.customers)if(!c[3])addC(c[0],c[1],c[2])}
   const sectors=[],items=[],months=[],idx=(arr,m,v)=>{if(!m.has(v)){m.set(v,arr.length);arr.push(v)}return m.get(v)};
   const sM=new Map(),iM=new Map(),mM=new Map(),agg=new Map();
   if(UP.sales){const{rows,map}=UP.sales;
     for(const r of rows){const n=cell(r,map.name),code=cell(r,map.code);if(!n&&!code)continue;
-      let ci=byKey.get(key(code,n));if(ci==null&&code)ci=byKey.get('n:'+norm(n));if(ci==null)ci=addC(n||code,cell(r,map.company),code);
+      let ci=byKey.get(key(code,n));if(ci==null&&code)ci=byKey.get('n:'+norm(n));if(ci==null)ci=addC(n||code,cell(r,map.company),code,1);
       const s=idx(sectors,sM,cell(r,map.sector)),it=idx(items,iM,cell(r,map.item)),mo=map.date>=0?toMonth(r[map.date]):'';
       const m=mo?idx(months,mM,mo):-1,k=ci+'|'+s+'|'+it+'|'+m;
       const o=agg.get(k)||[ci,s,it,m,0,0];o[4]+=toNum(r[map.qty]??0)*(map.qty>=0?1:0);o[5]+=toNum(r[map.value]);agg.set(k,o)}}
-  else if(DATA){const re=DATA.customers.map(c=>{let i=byKey.get(key(c[2],c[0]));if(i==null)i=byKey.get('n:'+norm(c[0]));return i??addC(c[0],c[1],c[2])});
+  else if(DATA){const re=DATA.customers.map(c=>{let i=byKey.get(key(c[2],c[0]));if(i==null)i=byKey.get('n:'+norm(c[0]));return i??addC(c[0],c[1],c[2],c[3])});
     return{customers,sectors:DATA.sectors,items:DATA.items,months:DATA.months,rows:DATA.rows.map(r=>[re[r[0]],r[1],r[2],r[3],r[4],r[5]])}}
   const rows=[...agg.values()].map(o=>[o[0],o[1],o[2],o[3],Math.round(o[4]*100)/100,Math.round(o[5]*100)/100]);
   return{customers,sectors,items,months,rows};
