@@ -105,7 +105,7 @@ select,.inp{background:var(--card);border:1px solid var(--line);border-radius:12
   </section>
 
 <style>
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:16px}
 .kpi{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px}
 .kpi .t{color:var(--ink);font-weight:600;font-size:16px}
 .kpi .v{font-size:clamp(22px,2.4vw,30px);font-weight:800;line-height:1.2}
@@ -113,11 +113,11 @@ select,.inp{background:var(--card);border:1px solid var(--line);border-radius:12
 .kpi .ic{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;flex:none}
 .kpi .ic svg{width:32px;height:32px}
 .kpi .bar{height:3px;width:38px;border-radius:2px;margin-top:4px}
-@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.kpis{grid-template-columns:1fr}}
 </style>
   <section class="kpis">
-    <div class="card kpi" style="background:light-dark(#f2fbf4,#122a1b)"><div><div class="t">إجمالي المبيعات</div><div class="v num" id="kSales">—</div><div class="bar" style="background:var(--green)"></div></div><div class="ic" style="background:#22b14c"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v4c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 10v4c0 1.7 3.1 3 7 3s7-1.3 7-3v-4M5 14v4c0 1.7 3.1 3 7 3s7-1.3 7-3v-4"/></svg></div></div>
+    <div class="card kpi" style="background:light-dark(#f2fbf4,#122a1b)"><div><div class="t" id="kSalesT">إجمالي المبيعات</div><div class="v num" id="kSales">—</div><div class="bar" style="background:var(--green)"></div></div><div class="ic" style="background:#22b14c"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v4c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 10v4c0 1.7 3.1 3 7 3s7-1.3 7-3v-4M5 14v4c0 1.7 3.1 3 7 3s7-1.3 7-3v-4"/></svg></div></div>
+    <div class="card kpi hide" id="othCard" style="background:light-dark(#f5f0ff,#221a38)"><div><div class="t">مبيعات مندوبين آخرين لعملائه</div><div class="v num" id="kOth">—</div><div class="num" id="kOthN" style="font-weight:700;color:var(--purple);font-size:15px"></div><div class="bar" style="background:var(--purple)"></div></div><div class="ic" style="background:var(--purple)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-3.5 2.7-6 6-6s6 2.5 6 6M14 14.5c.9-.4 1.9-.5 3-.5 2.8 0 5 2 5 5"/></svg></div></div>
     <div class="card kpi"><div><div class="t">عدد العملاء</div><div class="v num" id="kCust">—</div><div class="bar" style="background:var(--blue)"></div></div><div class="ic" style="background:var(--blue)"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="8" r="3.5"/><circle cx="5.5" cy="9.5" r="2.5"/><circle cx="18.5" cy="9.5" r="2.5"/><path d="M5 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5zM0.5 19c0-3 2-4.8 4.6-5-1.1 1.4-1.6 3-1.6 5zM23.5 19c0-3-2-4.8-4.6-5 1.1 1.4 1.6 3 1.6 5z"/></svg></div></div>
     <div class="card kpi" style="background:light-dark(#fff8f0,#2e2112)"><div><div class="t">عدد الأصناف</div><div class="v num" id="kItems">—</div><div class="bar" style="background:var(--orange)"></div></div><div class="ic" style="background:var(--orange)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10"/></svg></div></div>
     <div class="card kpi" style="background:light-dark(#fff5f5,#2e1616)"><div><div class="t">عملاء خارج القائمة</div><div class="v num" id="kOut">—</div><div class="num" id="kOutV" style="font-weight:700;color:var(--red);font-size:15px"></div><div class="bar" style="background:var(--red)"></div></div><div class="ic" style="background:var(--red)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M19 8v5M19 16.5v.5"/></svg></div></div>
@@ -144,6 +144,7 @@ select,.inp{background:var(--card);border:1px solid var(--line);border-radius:12
 .pill{display:inline-block;border-radius:8px;padding:2px 12px;font-weight:700;font-size:14px;white-space:nowrap}
 .pill.y{background:light-dark(#d9f7de,#173d22);color:light-dark(#137a2c,#7ee29a)}
 .pill.x{background:light-dark(#fff0e0,#3d2a12);color:light-dark(#d9480f,#ffb37a)}
+.pill.o{background:light-dark(#efe7ff,#2a2145);color:light-dark(#6d3fd6,#c4a8ff)}
 .pill.n{background:light-dark(#ffe0e0,#4a1c1c);color:light-dark(#c92a2a,#ff9b9b)}
 .more{display:block;margin:10px auto 0}
 .empty{color:var(--mut);text-align:center;padding:30px 10px}
@@ -156,7 +157,8 @@ select,.inp{background:var(--card);border:1px solid var(--line);border-radius:12
 .bars{display:flex;align-items:flex-end;gap:14px;height:240px;padding:24px 6px 0;border-bottom:1px solid var(--line);overflow-x:auto}
 .bc{flex:1 0 70px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
 .bc .bv{font-weight:800;font-size:14px;margin-bottom:4px}
-.bc .b{width:min(90px,80%);border-radius:6px 6px 0 0;min-height:2px}
+.bc .pair{display:flex;align-items:flex-end;gap:6px;width:100%;justify-content:center;height:100%}.bc .pair>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;flex:0 1 70px}
+.bc .b{width:min(90px,100%);border-radius:6px 6px 0 0;min-height:2px}
 .blab{display:flex;gap:14px;padding:6px 6px 0;overflow:hidden}
 .blab span{flex:1 0 70px;text-align:center;font-size:13px;font-weight:600;overflow-wrap:anywhere}
 @media(max-width:1100px){.grid{grid-template-columns:1fr}}
@@ -165,18 +167,18 @@ select,.inp{background:var(--card);border:1px solid var(--line);border-radius:12
     <div class="col">
       <div class="card box">
         <div class="bhead"><h2 id="custTitle">قائمة العملاء</h2><div class="search"><input class="inp" id="q" type="search" placeholder="بحث عن عميل …" aria-label="بحث عن عميل"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></div></div>
-        <div class="chips" id="chips"><button class="chip" data-f="all" aria-pressed="true">الكل</button><button class="chip" data-f="y" aria-pressed="false">مباع لهم</button><button class="chip" data-f="n" aria-pressed="false">غير مباع لهم</button><button class="chip" data-f="x" aria-pressed="false">خارج القائمة</button></div>
-        <div class="wrap"><table class="tbl"><thead><tr><th>#</th><th>اسم العميل</th><th>الشركة</th><th>المبيعات</th><th>حالة البيع</th></tr></thead><tbody id="custBody"><tr><td colspan="5" class="empty">جارٍ التحميل…</td></tr></tbody></table></div>
+        <div class="chips" id="chips"><button class="chip" data-f="all" aria-pressed="true">الكل</button><button class="chip" data-f="y" aria-pressed="false">مباع لهم</button><button class="chip" data-f="n" aria-pressed="false">غير مباع لهم</button><button class="chip hide" data-f="o" id="chipO" aria-pressed="false">مندوب آخر فقط</button><button class="chip" data-f="x" aria-pressed="false">خارج القائمة</button></div>
+        <div class="wrap"><table class="tbl"><thead><tr><th>#</th><th>اسم العميل</th><th>الشركة</th><th id="thOwn">المبيعات</th><th id="thOth" class="hide">مبيعات آخرين</th><th>حالة البيع</th></tr></thead><tbody id="custBody"><tr><td colspan="5" class="empty">جارٍ التحميل…</td></tr></tbody></table></div>
         <button class="btn ghost more hide" id="moreBtn">عرض المزيد</button>
       </div>
       <div class="card box hide" id="detail">
         <div class="bhead"><h2 id="detTitle"></h2><button class="closeb" id="detClose" aria-label="إغلاق">×</button></div>
-        <div class="wrap" style="max-height:none"><table class="tbl dt"><thead><tr><th>القطاع</th><th>الصنف</th><th>الكمية</th><th>القيمة</th></tr></thead><tbody id="detBody"></tbody></table></div>
+        <div class="wrap" style="max-height:none"><table class="tbl dt"><thead><tr><th>القطاع</th><th>الصنف</th><th id="thRep" class="hide">المندوب</th><th>الكمية</th><th>القيمة</th></tr></thead><tbody id="detBody"></tbody></table></div>
       </div>
     </div>
     <div class="col">
       <div class="card box"><div class="bhead"><h2>حالة العملاء</h2></div><div class="donut"><svg id="donut" viewBox="0 0 200 200"></svg><div class="leg" id="leg"></div></div></div>
-      <div class="card box"><div class="bhead"><h2>المبيعات حسب القطاع</h2></div><div class="bars" id="bars"></div><div class="blab" id="blab"></div></div>
+      <div class="card box"><div class="bhead"><h2>المبيعات حسب القطاع</h2></div><div class="leg hide" id="barLeg" style="flex-direction:row;gap:16px;font-size:14px;margin-bottom:4px"><div><i style="background:#1677ff"></i>المندوب</div><div><i style="background:#8b5cf6"></i>مندوبين آخرين</div></div><div class="bars" id="bars"></div><div class="blab" id="blab"></div></div>
     </div>
   </section>
 </main>
@@ -197,51 +199,66 @@ let DATA=null,loadedVer=null,period='all',filter='all',query='',shown=200,selCus
 function msg(t){const m=$('msg');if(t){m.textContent=t;m.classList.remove('hide')}else m.classList.add('hide')}
 
 /* ---------- compute & render ---------- */
+const hasRep=()=>DATA&&DATA.self!=null&&DATA.self>=0;
+const isOwn=r=>!hasRep()||r[6]==null||r[6]===DATA.self;
 function compute(){
-  const D=DATA,nC=D.customers.length,val=new Float64Array(nC),qty=new Float64Array(nC);
-  const items=new Set(),sec=new Map();let total=0;
+  const D=DATA,nC=D.customers.length,val=new Float64Array(nC),qty=new Float64Array(nC),oth=new Float64Array(nC),othq=new Float64Array(nC);
+  const items=new Set(),sec=new Map(),secO=new Map();let total=0,totalO=0;
   const pm=period==='all'?-1:D.months.indexOf(period);
-  for(const r of D.rows){if(pm>=0&&r[3]!==pm)continue;val[r[0]]+=r[5];qty[r[0]]+=r[4];total+=r[5];if(r[4]||r[5])items.add(r[2]);sec.set(r[1],(sec.get(r[1])||0)+r[5])}
-  const sold=i=>val[i]!==0||qty[i]!==0;
-  let ny=0,nl=0,nx=0,vx=0;for(let i=0;i<nC;i++){if(D.customers[i][3]){if(sold(i)){nx++;vx+=val[i]}}else{nl++;if(sold(i))ny++}}
-  return{val,qty,total,items:items.size,sec,ny,nn:nl-ny,nl,nx,vx,sold,pm};
+  for(const r of D.rows){if(pm>=0&&r[3]!==pm)continue;
+    if(isOwn(r)){val[r[0]]+=r[5];qty[r[0]]+=r[4];total+=r[5];if(r[4]||r[5])items.add(r[2]);sec.set(r[1],(sec.get(r[1])||0)+r[5])}
+    else{oth[r[0]]+=r[5];othq[r[0]]+=r[4];totalO+=r[5];secO.set(r[1],(secO.get(r[1])||0)+r[5])}}
+  const sold=i=>val[i]!==0||qty[i]!==0,soldO=i=>oth[i]!==0||othq[i]!==0;
+  const st=i=>D.customers[i][3]?'x':sold(i)?'y':soldO(i)?'o':'n';
+  let ny=0,no=0,nl=0,nx=0,vx=0,nOth=0;for(let i=0;i<nC;i++){if(D.customers[i][3]){if(sold(i)){nx++;vx+=val[i]}}else{nl++;const t=st(i);if(t==='y')ny++;else if(t==='o')no++;if(soldO(i))nOth++}}
+  return{val,oth,total,totalO,items:items.size,sec,secO,ny,no,nn:nl-ny-no,nl,nx,vx,nOth,sold,st,pm};
 }
+const STL={y:'مباع لهم',o:'مندوب آخر فقط',n:'غير مباع لهم',x:'خارج القائمة'};
 function render(){
+  const R=hasRep();
+  $('othCard').classList.toggle('hide',!R);$('chipO').classList.toggle('hide',!R);$('thOth').classList.toggle('hide',!R);$('thRep').classList.toggle('hide',!R);$('barLeg').classList.toggle('hide',!R);
+  $('kSalesT').textContent=R?'مبيعات المندوب'+(DATA.reps[DATA.self]?' ('+DATA.reps[DATA.self]+')':''):'إجمالي المبيعات';
+  $('thOwn').textContent=R?'مبيعات المندوب':'المبيعات';
+  const cols=R?6:5;
   if(!DATA||!DATA.customers.length){
-    ['kSales','kCust','kItems','kOut'].forEach(k=>$(k).textContent='—');$('kOutV').textContent='';
-    $('custBody').innerHTML='<tr><td colspan="5" class="empty">'+(ADMIN?'ارفع ملفات Excel وانشرها لتظهر الأرقام هنا.':'لا توجد بيانات منشورة بعد.')+'</td></tr>';
+    ['kSales','kCust','kItems','kOut','kOth'].forEach(k=>$(k).textContent='—');$('kOutV').textContent='';$('kOthN').textContent='';
+    $('custBody').innerHTML='<tr><td colspan="'+cols+'" class="empty">'+(ADMIN?'ارفع ملفات Excel وانشرها لتظهر الأرقام هنا.':'لا توجد بيانات منشورة بعد.')+'</td></tr>';
     $('donut').innerHTML='';$('leg').innerHTML='';$('bars').innerHTML='';$('blab').innerHTML='';$('custTitle').textContent='قائمة العملاء';$('moreBtn').classList.add('hide');$('detail').classList.add('hide');return;
   }
   const C=compute(),D=DATA;
   $('kSales').innerHTML=esc(fmt(C.total))+' <small>جنيه</small>';
+  $('kOth').innerHTML=esc(fmt(C.totalO))+' <small>جنيه</small>';$('kOthN').textContent='لـ '+fmt(C.nOth)+' عميل من عملائه';
   $('kCust').textContent=fmt(C.nl);$('kItems').textContent=fmt(C.items);$('kOut').textContent=fmt(C.nx);$('kOutV').textContent=fmt(C.vx)+' جنيه';
   $('custTitle').textContent='قائمة العملاء ( '+fmt(C.nl)+' عميل'+(C.nx?' + '+fmt(C.nx)+' خارج القائمة':'')+' )';
   // table
   const ql=query.trim().toLowerCase(),list=[];
-  D.customers.forEach((c,i)=>{const s=C.sold(i),ox=!!c[3];if(ox&&!s)return;if(filter==='y'&&(!s||ox))return;if(filter==='n'&&(s||ox))return;if(filter==='x'&&!ox)return;if(ql&&!(c[0]+' '+c[1]+' '+(c[2]||'')).toLowerCase().includes(ql))return;list.push(i)});
-  $('custBody').innerHTML=list.length?list.slice(0,shown).map((i,k)=>{const c=D.customers[i],s=C.sold(i);return '<tr data-i="'+i+'"'+(i===selCust?' class="sel"':'')+'><td>'+(k+1)+'</td><td class="r">'+esc(c[0])+'</td><td>'+esc(c[1]||'—')+'</td><td class="num">'+esc(fmt(C.val[i]))+'</td><td><span class="pill '+(c[3]?'x':s?'y':'n')+'">'+(c[3]?'خارج القائمة':s?'مباع لهم':'غير مباع لهم')+'</span></td></tr>'}).join(''):'<tr><td colspan="5" class="empty">لا توجد نتائج.</td></tr>';
+  D.customers.forEach((c,i)=>{const t=C.st(i);if(t==='x'&&!C.sold(i))return;if(filter!=='all'&&filter!==t)return;if(ql&&!(c[0]+' '+c[1]+' '+(c[2]||'')).toLowerCase().includes(ql))return;list.push(i)});
+  $('custBody').innerHTML=list.length?list.slice(0,shown).map((i,k)=>{const c=D.customers[i],t=C.st(i);return '<tr data-i="'+i+'"'+(i===selCust?' class="sel"':'')+'><td>'+(k+1)+'</td><td class="r">'+esc(c[0])+'</td><td>'+esc(c[1]||'—')+'</td><td class="num">'+esc(fmt(C.val[i]))+'</td>'+(R?'<td class="num" style="color:var(--purple)">'+(C.oth[i]?esc(fmt(C.oth[i])):'—')+'</td>':'')+'<td><span class="pill '+t+'">'+STL[t]+'</span></td></tr>'}).join(''):'<tr><td colspan="'+cols+'" class="empty">لا توجد نتائج.</td></tr>';
   $('moreBtn').classList.toggle('hide',list.length<=shown);
   // donut
-  const n=C.nl,py=n?C.ny/n:0,R=70,L=2*Math.PI*R;
-  $('donut').innerHTML='<circle cx="100" cy="100" r="'+R+'" fill="none" stroke="#e03131" stroke-width="36"/><circle cx="100" cy="100" r="'+R+'" fill="none" stroke="#1e9e3e" stroke-width="36" stroke-dasharray="'+(L*py)+' '+L+'" transform="rotate(-90 100 100)"/><text x="100" y="98" text-anchor="middle" font-size="26" font-weight="800" fill="currentColor">'+esc(fmt(n))+'</text><text x="100" y="124" text-anchor="middle" font-size="17" fill="currentColor">عميل</text>';
-  const pc=x=>n?(x/n*100).toFixed(1)+'%':'0%';
-  $('leg').innerHTML='<div><i style="background:#1e9e3e"></i>مباع لهم <b class="num">'+fmt(C.ny)+'</b> <span class="num" style="color:var(--mut)">('+pc(C.ny)+')</span></div><div><i style="background:#e03131"></i>غير مباع لهم <b class="num">'+fmt(C.nn)+'</b> <span class="num" style="color:var(--mut)">('+pc(C.nn)+')</span></div>';
+  const n=C.nl,Rr=70,L=2*Math.PI*Rr,seg=[[C.ny,'#1e9e3e'],[C.no,'#8b5cf6'],[C.nn,'#e03131']];let off=0,dh='';
+  for(const[v,col]of seg){if(!v||!n)continue;dh+='<circle cx="100" cy="100" r="'+Rr+'" fill="none" stroke="'+col+'" stroke-width="36" stroke-dasharray="'+(L*v/n)+' '+L+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 100 100)"/>';off+=L*v/n}
+  $('donut').innerHTML='<circle cx="100" cy="100" r="'+Rr+'" fill="none" stroke="var(--line)" stroke-width="36"/>'+dh+'<text x="100" y="98" text-anchor="middle" font-size="26" font-weight="800" fill="currentColor">'+esc(fmt(n))+'</text><text x="100" y="124" text-anchor="middle" font-size="17" fill="currentColor">عميل</text>';
+  const pc=x=>n?(x/n*100).toFixed(1)+'%':'0%',li=(col,lab,v)=>'<div><i style="background:'+col+'"></i>'+lab+' <b class="num">'+fmt(v)+'</b> <span class="num" style="color:var(--mut)">('+pc(v)+')</span></div>';
+  $('leg').innerHTML=li('#1e9e3e',R?'مباع لهم من المندوب':'مباع لهم',C.ny)+(R?li('#8b5cf6','مندوب آخر فقط',C.no):'')+li('#e03131','غير مباع لهم',C.nn);
   // bars
-  const secs=[...C.sec.entries()].sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...secs.map(s=>s[1]));
-  $('bars').innerHTML=secs.length?secs.map((s,k)=>'<div class="bc"><div class="bv num">'+esc(fmt(s[1]))+'</div><div class="b" style="height:'+Math.max(1,s[1]/mx*82)+'%;background:'+COLORS[k%COLORS.length]+'"></div></div>').join(''):'<div class="empty" style="width:100%">لا مبيعات في هذه الفترة.</div>';
-  $('blab').innerHTML=secs.map(s=>'<span>'+esc(D.sectors[s[0]]||'بدون قطاع')+'</span>').join('');
+  const keys=[...new Set([...C.sec.keys(),...(R?C.secO.keys():[])])].map(k=>[k,C.sec.get(k)||0,C.secO.get(k)||0]).sort((a,b)=>b[1]+b[2]-a[1]-a[2]);
+  const mx=Math.max(1,...keys.map(s=>Math.max(s[1],R?s[2]:0)));
+  const bar=(v,col)=>'<div><div class="bv num">'+esc(fmt(v))+'</div><div class="b" style="height:'+Math.max(1,v/mx*80)+'%;background:'+col+'"></div></div>';
+  $('bars').innerHTML=keys.length?keys.map((s,k)=>'<div class="bc"><div class="pair">'+(R?bar(s[1],'#1677ff')+bar(s[2],'#8b5cf6'):bar(s[1],COLORS[k%COLORS.length]))+'</div></div>').join(''):'<div class="empty" style="width:100%">لا مبيعات في هذه الفترة.</div>';
+  $('blab').innerHTML=keys.map(s=>'<span>'+esc(D.sectors[s[0]]||'بدون قطاع')+'</span>').join('');
   renderDetail(C);
 }
 function renderDetail(C){
   if(selCust<0||!DATA.customers[selCust]){$('detail').classList.add('hide');return}
-  const g=new Map();
-  for(const r of DATA.rows){if(r[0]!==selCust||(C.pm>=0&&r[3]!==C.pm))continue;const k=r[1]+'|'+r[2];const o=g.get(k)||{s:r[1],i:r[2],q:0,v:0};o.q+=r[4];o.v+=r[5];g.set(k,o)}
+  const R=hasRep(),g=new Map();
+  for(const r of DATA.rows){if(r[0]!==selCust||(C.pm>=0&&r[3]!==C.pm))continue;const own=isOwn(r),rp=R?(r[6]??-1):-1,k=r[1]+'|'+r[2]+'|'+rp;const o=g.get(k)||{s:r[1],i:r[2],rp,own,q:0,v:0};o.q+=r[4];o.v+=r[5];g.set(k,o)}
   const bySec=new Map();for(const o of g.values()){if(!bySec.has(o.s))bySec.set(o.s,[]);bySec.get(o.s).push(o)}
   let h='';let k=0;
-  for(const[s,arr]of bySec){arr.sort((a,b)=>b.v-a.v);const bg='background:'+(k++%2?'light-dark(#ece6fb,#2a2145)':'light-dark(#d9e9ff,#16294a)');
-    arr.forEach((o,j)=>{h+='<tr>'+(j?'':'<td class="sec" rowspan="'+arr.length+'" style="'+bg+'">'+esc(DATA.sectors[s]||'بدون قطاع')+'</td>')+'<td>'+esc(DATA.items[o.i]||'—')+'</td><td class="num">'+esc(fmt2(o.q))+'</td><td class="num">'+esc(fmt(o.v))+'</td></tr>'})}
+  for(const[s,arr]of bySec){arr.sort((a,b)=>(b.own-a.own)||(b.v-a.v));const bg='background:'+(k++%2?'light-dark(#ece6fb,#2a2145)':'light-dark(#d9e9ff,#16294a)');
+    arr.forEach((o,j)=>{const st=o.own?'':' style="color:var(--purple)"';h+='<tr>'+(j?'':'<td class="sec" rowspan="'+arr.length+'" style="'+bg+'">'+esc(DATA.sectors[s]||'بدون قطاع')+'</td>')+'<td'+st+'>'+esc(DATA.items[o.i]||'—')+'</td>'+(R?'<td'+st+'>'+esc(DATA.reps[o.rp]||'—')+'</td>':'')+'<td class="num"'+st+'>'+esc(fmt2(o.q))+'</td><td class="num"'+st+'>'+esc(fmt(o.v))+'</td></tr>'})}
   $('detTitle').textContent='تفاصيل مبيعات العميل : '+DATA.customers[selCust][0];
-  $('detBody').innerHTML=h||'<tr><td colspan="4" class="empty">لا مبيعات لهذا العميل في هذه الفترة.</td></tr>';
+  $('detBody').innerHTML=h||'<tr><td colspan="'+(R?5:4)+'" class="empty">لا مبيعات لهذا العميل في هذه الفترة.</td></tr>';
   $('detail').classList.remove('hide');
 }
 function fillMonths(){
@@ -290,10 +307,11 @@ const ALIAS={
   item:['الصنف','صنف','اسمالصنف','item','itemname','material','materialdescription','product','productname','description','الماده'],
   qty:['الكميه','كميه','qty','quantity','billedquantity','billingqty','invoicedquantity','units'],
   value:['القيمه','قيمه','المبيعات','اجماليالمبيعات','صافيالمبيعات','المبلغ','value','amount','netvalue','sales','salesvalue','total','netamount','revenue'],
+  rep:['المندوب','مندوب','اسمالمندوب','مندوبالمبيعات','salesrep','salesman','salesperson','salesemployee','salesemployeename','representative','rep','sr','employee','المسئول','المسؤول'],
   date:['التاريخ','تاريخ','الشهر','شهر','date','billingdate','invoicedate','month','period','postingdate']};
-const FIELDS={cust:[['name','اسم العميل',1],['code','كود العميل',0],['company','الشركة',0]],
-  sales:[['name','العميل',1],['code','كود العميل',0],['company','الشركة',0],['sector','القطاع',0],['item','الصنف',1],['qty','الكمية',0],['value','القيمة',1],['date','التاريخ / الشهر',0]]};
-const UP={cust:null,sales:null};
+const FIELDS={cust:[['name','اسم العميل',1],['code','كود العميل',0],['company','الشركة',0],['rep','المندوب',0]],
+  sales:[['name','العميل',1],['code','كود العميل',0],['company','الشركة',0],['sector','القطاع',0],['item','الصنف',1],['qty','الكمية',0],['value','القيمة',1],['rep','المندوب',0],['date','التاريخ / الشهر',0]]};
+const UP={cust:null,sales:null,self:null};
 function guess(headers,f){const hs=headers.map(norm),al=ALIAS[f];
   for(const a of al){const i=hs.indexOf(a);if(i>=0)return i}
   for(const a of al){if(a.length<3)continue;const i=hs.findIndex(h=>h&&h.includes(a));if(i>=0)return i}return -1}
@@ -317,10 +335,24 @@ function drawMaps(){
   for(const kind of['cust','sales']){const u=UP[kind];if(!u)continue;
     h.push('<div class="map"><h3>'+(kind==='cust'?'ملف العملاء':'ملف المبيعات')+'</h3><div class="fn">'+esc(u.file.name)+' — '+fmt(u.rows.length)+' صف</div>'+
       FIELDS[kind].map(([f,lab,req])=>'<div class="mrow"><span>'+lab+(req?' *':'')+'</span><select data-k="'+kind+'" data-f="'+f+'"><option value="-1">— غير موجود —</option>'+u.headers.map((x,i)=>'<option value="'+i+'"'+(u.map[f]===i?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></div>').join('')+'</div>')}
+  const reps=repList();
+  if(reps.length){if(UP.self==null||!reps.includes(UP.self))UP.self=defaultRep(reps);
+    h.push('<div class="map"><h3>مندوب ملف العملاء</h3><div class="fn">مبيعاته تظهر كمبيعات المندوب، وباقي المندوبين لنفس العملاء تظهر منفصلة.</div><div class="mrow"><span>المندوب</span><select id="selfRep">'+reps.map(r=>'<option'+(r===UP.self?' selected':'')+'>'+esc(r)+'</option>').join('')+'</select></div></div>')}
   $('maps').innerHTML=h.join('');
   $('publish').disabled=!UP.sales&&!UP.cust;
 }
-$('maps').onchange=e=>{const s=e.target;if(s.dataset.k)UP[s.dataset.k].map[s.dataset.f]=+s.value};
+$('maps').onchange=e=>{const s=e.target;if(s.id==='selfRep'){UP.self=s.value;return}if(s.dataset.k){UP[s.dataset.k].map[s.dataset.f]=+s.value;if(s.dataset.f==='rep'||s.dataset.f==='name'||s.dataset.f==='code')drawMaps()}};
+function repList(){const u=UP.sales;if(!u||u.map.rep<0)return[];const c=new Map();for(const r of u.rows){const v=String(r[u.map.rep]??'').trim();if(v)c.set(v,(c.get(v)||0)+1)}return[...c.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+function defaultRep(reps){
+  const byN=new Map(reps.map(r=>[norm(r),r])),cnt=new Map(),add=v=>{const r=byN.get(norm(v));if(r)cnt.set(r,(cnt.get(r)||0)+1)};
+  if(UP.cust&&UP.cust.map.rep>=0)for(const r of UP.cust.rows)add(String(r[UP.cust.map.rep]??''));
+  if(!cnt.size&&DATA&&DATA.selfName&&byN.has(norm(DATA.selfName)))return byN.get(norm(DATA.selfName));
+  if(!cnt.size){const names=new Set(),codes=new Set();
+    if(UP.cust){const m=UP.cust.map;for(const r of UP.cust.rows){if(m.name>=0)names.add(norm(r[m.name]));if(m.code>=0)codes.add(norm(r[m.code]))}}
+    else if(DATA)for(const c of DATA.customers)if(!c[3]){names.add(norm(c[0]));if(c[2])codes.add(norm(c[2]))}
+    const m=UP.sales.map;for(const r of UP.sales.rows){if((m.code>=0&&codes.has(norm(r[m.code])))||(m.name>=0&&names.has(norm(r[m.name]))))add(String(r[m.rep]??''))}}
+  return cnt.size?[...cnt.entries()].sort((a,b)=>b[1]-a[1])[0][0]:reps[0];
+}
 $('fCust').onchange=e=>{if(e.target.files[0])readFile('cust',e.target.files[0]);e.target.value=''};
 $('fSales').onchange=e=>{if(e.target.files[0])readFile('sales',e.target.files[0]);e.target.value=''};
 
@@ -366,17 +398,19 @@ function build(){
   if(UP.cust){const{rows,map}=UP.cust;for(const r of rows){const n=cell(r,map.name);if(n)addC(n,cell(r,map.company),cell(r,map.code))}}
   else if(DATA){for(const c of DATA.customers)if(!c[3])addC(c[0],c[1],c[2])}
   const sectors=[],items=[],months=[],idx=(arr,m,v)=>{if(!m.has(v)){m.set(v,arr.length);arr.push(v)}return m.get(v)};
-  const sM=new Map(),iM=new Map(),mM=new Map(),agg=new Map();
-  if(UP.sales){const{rows,map}=UP.sales;
+  const sM=new Map(),iM=new Map(),mM=new Map(),agg=new Map(),reps=[],rM=new Map();
+  if(UP.sales){const{rows,map}=UP.sales,useRep=map.rep>=0&&UP.self!=null,selfN=useRep?norm(UP.self):'';
     for(const r of rows){const n=cell(r,map.name),code=cell(r,map.code);if(!n&&!code)continue;
-      let ci=byKey.get(key(code,n));if(ci==null&&code)ci=byKey.get('n:'+norm(n));if(ci==null)ci=addC(n||code,cell(r,map.company),code,1);
+      const rn=useRep?cell(r,map.rep):'',own=!useRep||norm(rn)===selfN,ri=useRep?idx(reps,rM,rn||'—'):-1;
+      let ci=byKey.get(key(code,n));if(ci==null&&code)ci=byKey.get('n:'+norm(n));if(ci==null){if(!own)continue;ci=addC(n||code,cell(r,map.company),code,1)}
       const s=idx(sectors,sM,cell(r,map.sector)),it=idx(items,iM,cell(r,map.item)),mo=map.date>=0?toMonth(r[map.date]):'';
-      const m=mo?idx(months,mM,mo):-1,k=ci+'|'+s+'|'+it+'|'+m;
-      const o=agg.get(k)||[ci,s,it,m,0,0];o[4]+=toNum(r[map.qty]??0)*(map.qty>=0?1:0);o[5]+=toNum(r[map.value]);agg.set(k,o)}}
+      const m=mo?idx(months,mM,mo):-1,k=ci+'|'+s+'|'+it+'|'+m+'|'+ri;
+      const o=agg.get(k)||[ci,s,it,m,0,0,ri];o[4]+=toNum(r[map.qty]??0)*(map.qty>=0?1:0);o[5]+=toNum(r[map.value]);agg.set(k,o)}}
   else if(DATA){const re=DATA.customers.map(c=>{let i=byKey.get(key(c[2],c[0]));if(i==null)i=byKey.get('n:'+norm(c[0]));return i??addC(c[0],c[1],c[2],c[3])});
-    return{customers,sectors:DATA.sectors,items:DATA.items,months:DATA.months,rows:DATA.rows.map(r=>[re[r[0]],r[1],r[2],r[3],r[4],r[5]])}}
-  const rows=[...agg.values()].map(o=>[o[0],o[1],o[2],o[3],Math.round(o[4]*100)/100,Math.round(o[5]*100)/100]);
-  return{customers,sectors,items,months,rows};
+    return{customers,sectors:DATA.sectors,items:DATA.items,months:DATA.months,reps:DATA.reps||[],self:DATA.self??-1,selfName:DATA.selfName||'',rows:DATA.rows.map(r=>r.length>6?[re[r[0]],r[1],r[2],r[3],r[4],r[5],r[6]]:[re[r[0]],r[1],r[2],r[3],r[4],r[5]])}}
+  const useR=reps.length>0,self=useR?reps.indexOf(UP.self):-1;
+  const rows=[...agg.values()].map(o=>{const a=[o[0],o[1],o[2],o[3],Math.round(o[4]*100)/100,Math.round(o[5]*100)/100];if(useR)a.push(o[6]);return a});
+  return{customers,sectors,items,months,reps,self,selfName:useR?UP.self:'',rows};
 }
 async function publish(){
   if(!CFG.user||!CFG.tok){$('pubStatus').textContent='اربط حساب GitHub أولاً من الإعدادات بالأعلى.';$('setBox').open=true;return}
