@@ -83,7 +83,7 @@ select,.inp{background:var(--card);border:1px solid var(--line);border-radius:12
 .files th,.files td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start}
 .files th{color:var(--mut);font-weight:600}
 .xbtn{background:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer;color:var(--red)}
-.sumbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.sumbox>div{border-radius:12px;padding:12px 14px;border:1px solid var(--line)}.sumbox b{display:block;font-size:22px;font-weight:800}.sumbox span{font-size:14px;color:var(--mut)}
+.sumbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:12px}.sumbox:empty{display:none}.repsel{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}.sumbox>div{border-radius:12px;padding:12px 14px;border:1px solid var(--line)}.sumbox b{display:block;font-size:22px;font-weight:800}.sumbox span{font-size:14px;color:var(--mut)}
 .pubrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .status{color:var(--mut);font-size:14px}
 </style>
@@ -100,7 +100,6 @@ select,.inp{background:var(--card);border:1px solid var(--line);border-radius:12
     </details>
     <div class="status">ارفع ملف العملاء و/أو ملف المبيعات من الشريط الجانبي، راجع الأعمدة، ثم اضغط «نشر للمستخدمين». لو رفعت ملف المبيعات فقط تُستخدم قائمة العملاء المنشورة حالياً.</div>
     <div class="maps" id="maps"></div>
-    <div class="sumbox hide" id="sumBox"></div>
     <div class="pubrow"><button class="btn" id="publish" disabled>نشر للمستخدمين</button><span class="status" id="pubStatus"></span></div>
     <h2 style="font-size:17px">ملفات Excel المرفوعة</h2>
     <div class="scroll"><table class="files stack"><thead><tr><th>الملف</th><th>الحجم</th><th></th></tr></thead><tbody id="filesBody"><tr><td colspan="3">لا توجد ملفات بعد.</td></tr></tbody></table></div>
@@ -306,17 +305,19 @@ const ALIAS={
   code:['كودالعميل','رقمالعميل','كود','code','customercode','customerno','customernumber','soldto','soldtoparty','kunnr','account'],
   company:['الشركه','شركه','اسمالشركه','company','companyname','companycode','salesorg','salesorganization'],
   sector:['القطاع','قطاع','sector','division','segment','businessline','الخط','القسم'],
-  item:['الصنف','صنف','اسمالصنف','item','itemname','material','materialdescription','product','productname','description','الماده'],
+  item:['اسمالصنف','الصنف','صنف','materialname','materialdesc','itemdescription','item','itemname','material','materialdescription','product','productname','description','الماده'],
   qty:['الكميه','كميه','qty','quantity','billedquantity','billingqty','invoicedquantity','units'],
-  value:['القيمه','قيمه','المبيعات','اجماليالمبيعات','صافيالمبيعات','المبلغ','value','amount','netvalue','sales','salesvalue','total','netamount','revenue'],
-  rep:['المندوب','مندوب','اسمالمندوب','مندوبالمبيعات','salesrep','salesman','salesperson','salesemployee','salesemployeename','representative','rep','sr','employee','المسئول','المسؤول'],
+  value:['صافيالقيمه','صافيالمبيعات','netsales','netsalesvalue','salesvalue','netvalue','القيمه','قيمه','المبيعات','اجماليالمبيعات','صافيالمبيعات','المبلغ','value','amount','netvalue','sales','salesvalue','total','netamount','revenue'],
+  rep:['actualsalesrep','المندوب','مندوب','اسمالمندوب','مندوبالمبيعات','salesrep','salesman','salesperson','salesemployee','salesemployeename','representative','rep','sr','employee','المسئول','المسؤول'],
   date:['التاريخ','تاريخ','الشهر','شهر','date','billingdate','invoicedate','month','period','postingdate']};
 const FIELDS={cust:[['name','اسم العميل',1],['code','كود العميل',0],['company','الشركة',0],['rep','المندوب',0]],
   sales:[['name','العميل',1],['code','كود العميل',0],['company','الشركة',0],['sector','القطاع',0],['item','الصنف',1],['qty','الكمية',0],['value','القيمة',1],['rep','المندوب',0],['date','التاريخ / الشهر',0]]};
 const UP={cust:null,sales:null,self:null};
-function guess(headers,f){const hs=headers.map(norm),al=ALIAS[f];
+const BAD={value:/return|مرتجع|discount|خصم|tax|ضريب|cost|تكلف|qty|quantity|كميه/,qty:/return|مرتجع|free|مجاني|bonus/,item:/code|كود/,name:/code|كود/};
+function guess(headers,f){const bad=BAD[f],hs=headers.map(h=>{const n=norm(h);return bad&&bad.test(n)?'\u0000':n}),al=ALIAS[f];
   for(const a of al){const i=hs.indexOf(a);if(i>=0)return i}
-  for(const a of al){if(a.length<3)continue;const i=hs.findIndex(h=>h&&h.includes(a));if(i>=0)return i}return -1}
+  for(const a of al){if(a.length<3)continue;const i=hs.findIndex(h=>h&&h.includes(a));if(i>=0)return i}
+  if(bad&&f!=='value'){const k=BAD[f];BAD[f]=null;const r=guess(headers,f);BAD[f]=k;return r}return -1}
 let xlsxP=null;
 const loadXLSX=()=>xlsxP||(xlsxP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)}));
 async function readFile(kind,file){
@@ -334,24 +335,24 @@ async function readFile(kind,file){
 }
 function drawMaps(){
   const h=[];
+  const reps=repList();
+  if(reps.length&&(UP.self==null||!reps.includes(UP.self)))UP.self=defaultRep(reps);
   for(const kind of['cust','sales']){const u=UP[kind];if(!u)continue;
     h.push('<div class="map"><h3>'+(kind==='cust'?'ملف العملاء':'ملف المبيعات')+'</h3><div class="fn">'+esc(u.file.name)+' — '+fmt(u.rows.length)+' صف</div>'+
-      FIELDS[kind].map(([f,lab,req])=>'<div class="mrow"><span>'+lab+(req?' *':'')+'</span><select data-k="'+kind+'" data-f="'+f+'"><option value="-1">— غير موجود —</option>'+u.headers.map((x,i)=>'<option value="'+i+'"'+(u.map[f]===i?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></div>').join('')+'</div>')}
-  const reps=repList();
-  if(reps.length){if(UP.self==null||!reps.includes(UP.self))UP.self=defaultRep(reps);
-    h.push('<div class="map"><h3>مندوب ملف العملاء</h3><div class="fn">مبيعاته تظهر كمبيعات المندوب، وباقي المندوبين لنفس العملاء تظهر منفصلة.</div><div class="mrow"><span>المندوب</span><select id="selfRep">'+reps.map(r=>'<option'+(r===UP.self?' selected':'')+'>'+esc(r)+'</option>').join('')+'</select></div></div>')}
+      FIELDS[kind].map(([f,lab,req])=>'<div class="mrow"><span>'+lab+(req?' *':'')+'</span><select data-k="'+kind+'" data-f="'+f+'"><option value="-1">— غير موجود —</option>'+u.headers.map((x,i)=>'<option value="'+i+'"'+(u.map[f]===i?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></div>').join('')+
+      (kind==='sales'?(reps.length?'<div class="repsel"><div class="mrow"><span>المندوب الأساسي</span><select id="selfRep">'+reps.map(r=>'<option'+(r===UP.self?' selected':'')+'>'+esc(r)+'</option>').join('')+'</select></div><div class="fn" style="margin:0">مبيعاته تظهر كمبيعات المندوب، وباقي المندوبين لنفس العملاء منفصلة.</div></div>':'')+'<div class="sumbox" id="sumBox"></div>':'')+'</div>')}
   $('maps').innerHTML=h.join('');updSummary();
   $('publish').disabled=!UP.sales&&!UP.cust;
 }
 $('maps').onchange=e=>{const s=e.target;if(s.id==='selfRep'){UP.self=s.value;updSummary();return}if(s.dataset.k){UP[s.dataset.k].map[s.dataset.f]=+s.value;if(s.dataset.f==='rep'||s.dataset.f==='name'||s.dataset.f==='code')drawMaps();else updSummary()}};
 function updSummary(){
-  const box=$('sumBox');if(!UP.sales){box.classList.add('hide');return}
+  const box=$('sumBox');if(!box||!UP.sales)return;
   try{const D=build(),m=UP.sales.map;let own=0,oth=0,file=0;
     for(const r of UP.sales.rows){if(m.name>=0&&String(r[m.name]??'').trim()||m.code>=0&&String(r[m.code]??'').trim())file+=toNum(r[m.value])}
     const R=D.reps&&D.reps.length&&D.self>=0;for(const r of D.rows){if(!R||r[6]===D.self)own+=r[5];else oth+=r[5]}
     const c=(lab,v,col)=>'<div style="border-color:'+col+'"><span>'+lab+'</span><b class="num" style="color:'+col+'">'+esc(fmt(v))+' جنيه</b></div>';
     box.innerHTML=c('إجمالي قيمة ملف المبيعات',file,'var(--ink)')+c(R?'مبيعات المندوب الأساسي'+(UP.self?' ('+esc(UP.self)+')':''):'مبيعات المندوب',own,'#1677ff')+(R?c('مبيعات المندوبين الآخرين لعملائه',oth,'#8b5cf6')+c('مستبعد (مندوبين آخرين لعملاء خارج قائمته)',file-own-oth,'var(--mut)'):'');
-    box.classList.remove('hide')}catch(e){box.classList.add('hide')}
+    }catch(e){box.innerHTML=''}
 }
 function repList(){const u=UP.sales;if(!u||u.map.rep<0)return[];const c=new Map();for(const r of u.rows){const v=String(r[u.map.rep]??'').trim();if(v)c.set(v,(c.get(v)||0)+1)}return[...c.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
 function defaultRep(reps){
