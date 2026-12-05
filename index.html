@@ -308,10 +308,11 @@ const ALIAS={
   item:['اسمالصنف','الصنف','صنف','materialname','materialdesc','itemdescription','item','itemname','material','materialdescription','product','productname','description','الماده'],
   qty:['الكميه','كميه','qty','quantity','billedquantity','billingqty','invoicedquantity','units'],
   value:['صافيالقيمه','صافيالمبيعات','netsales','netsalesvalue','salesvalue','netvalue','القيمه','قيمه','المبيعات','اجماليالمبيعات','صافيالمبيعات','المبلغ','value','amount','netvalue','sales','salesvalue','total','netamount','revenue'],
+  repName:['actualsalesrepname','اسمالمندوب','salesrepname','repname','salesemployeename','salesmanname','اسممندوبالمبيعات'],
   rep:['actualsalesrep','المندوب','مندوب','اسمالمندوب','مندوبالمبيعات','salesrep','salesman','salesperson','salesemployee','salesemployeename','representative','rep','sr','employee','المسئول','المسؤول'],
   date:['التاريخ','تاريخ','الشهر','شهر','date','billingdate','invoicedate','month','period','postingdate']};
 const FIELDS={cust:[['name','اسم العميل',1],['code','كود العميل',0],['company','الشركة',0],['rep','المندوب',0]],
-  sales:[['name','العميل',1],['code','كود العميل',0],['company','الشركة',0],['sector','القطاع',0],['item','الصنف',1],['qty','الكمية',0],['value','القيمة',1],['rep','المندوب',0],['date','التاريخ / الشهر',0]]};
+  sales:[['name','العميل',1],['code','كود العميل',0],['company','الشركة',0],['sector','القطاع',0],['item','الصنف',1],['qty','الكمية',0],['value','القيمة',1],['rep','المندوب (كود)',0],['repName','اسم المندوب',0],['date','التاريخ / الشهر',0]]};
 const UP={cust:null,sales:null,self:null};
 const BAD={value:/return|مرتجع|discount|خصم|tax|ضريب|cost|تكلف|qty|quantity|كميه/,qty:/return|مرتجع|free|مجاني|bonus/,item:/code|كود/,name:/code|كود/};
 function guess(headers,f){const bad=BAD[f],hs=headers.map(h=>{const n=norm(h);return bad&&bad.test(n)?'\u0000':n}),al=ALIAS[f];
@@ -340,7 +341,7 @@ function drawMaps(){
   for(const kind of['cust','sales']){const u=UP[kind];if(!u)continue;
     h.push('<div class="map"><h3>'+(kind==='cust'?'ملف العملاء':'ملف المبيعات')+'</h3><div class="fn">'+esc(u.file.name)+' — '+fmt(u.rows.length)+' صف</div>'+
       FIELDS[kind].map(([f,lab,req])=>'<div class="mrow"><span>'+lab+(req?' *':'')+'</span><select data-k="'+kind+'" data-f="'+f+'"><option value="-1">— غير موجود —</option>'+u.headers.map((x,i)=>'<option value="'+i+'"'+(u.map[f]===i?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></div>').join('')+
-      (kind==='sales'?(reps.length?'<div class="repsel"><div class="mrow"><span>المندوب الأساسي</span><select id="selfRep">'+reps.map(r=>'<option'+(r===UP.self?' selected':'')+'>'+esc(r)+'</option>').join('')+'</select></div><div class="fn" style="margin:0">مبيعاته تظهر كمبيعات المندوب، وباقي المندوبين لنفس العملاء منفصلة.</div></div>':'')+'<div class="sumbox" id="sumBox"></div>':'')+'</div>')}
+      (kind==='sales'?(reps.length?'<div class="repsel"><div class="mrow"><span>المندوب الأساسي</span><select id="selfRep">'+(()=>{const L=repLabels();return reps.map(r=>'<option value="'+esc(r)+'"'+(r===UP.self?' selected':'')+'>'+esc(L.get(r)||r)+'</option>').join('')})()+'</select></div><div class="fn" style="margin:0">مبيعاته تظهر كمبيعات المندوب، وباقي المندوبين لنفس العملاء منفصلة.</div></div>':'')+'<div class="sumbox" id="sumBox"></div>':'')+'</div>')}
   $('maps').innerHTML=h.join('');updSummary();
   $('publish').disabled=!UP.sales&&!UP.cust;
 }
@@ -351,12 +352,14 @@ function updSummary(){
     for(const r of UP.sales.rows){if(m.name>=0&&String(r[m.name]??'').trim()||m.code>=0&&String(r[m.code]??'').trim())file+=toNum(r[m.value])}
     const R=D.reps&&D.reps.length&&D.self>=0;for(const r of D.rows){if(!R||r[6]===D.self)own+=r[5];else oth+=r[5]}
     const c=(lab,v,col)=>'<div style="border-color:'+col+'"><span>'+lab+'</span><b class="num" style="color:'+col+'">'+esc(fmt(v))+' جنيه</b></div>';
-    box.innerHTML=c('إجمالي قيمة ملف المبيعات',file,'var(--ink)')+c(R?'مبيعات المندوب الأساسي'+(UP.self?' ('+esc(UP.self)+')':''):'مبيعات المندوب',own,'#1677ff')+(R?c('مبيعات المندوبين الآخرين لعملائه',oth,'#8b5cf6')+c('مستبعد (مندوبين آخرين لعملاء خارج قائمته)',file-own-oth,'var(--mut)'):'');
+    box.innerHTML=c('إجمالي قيمة ملف المبيعات',file,'var(--ink)')+c(R?'مبيعات المندوب الأساسي'+(UP.self?' ('+esc(repLab(UP.self))+')':''):'مبيعات المندوب',own,'#1677ff')+(R?c('مبيعات المندوبين الآخرين لعملائه',oth,'#8b5cf6')+c('مستبعد (مندوبين آخرين لعملاء خارج قائمته)',file-own-oth,'var(--mut)'):'');
     }catch(e){box.innerHTML=''}
 }
+function repLabels(){const u=UP.sales,L=new Map();if(!u||u.map.rep<0)return L;const ni=u.map.repName;for(const r of u.rows){const c=String(r[u.map.rep]??'').trim();if(!c||L.has(c))continue;const n=ni>=0&&ni!==u.map.rep?String(r[ni]??'').trim():'';L.set(c,n&&n!==c?n+' ('+c+')':c)}return L}
+const repLab=c=>repLabels().get(c)||c;
 function repList(){const u=UP.sales;if(!u||u.map.rep<0)return[];const c=new Map();for(const r of u.rows){const v=String(r[u.map.rep]??'').trim();if(v)c.set(v,(c.get(v)||0)+1)}return[...c.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
 function defaultRep(reps){
-  const byN=new Map(reps.map(r=>[norm(r),r])),cnt=new Map(),add=v=>{const r=byN.get(norm(v));if(r)cnt.set(r,(cnt.get(r)||0)+1)};
+  const LB=repLabels(),byN=new Map(reps.map(r=>[norm(r),r]));for(const r of reps)byN.set(norm(LB.get(r)||r),r);if(UP.sales.map.repName>=0)for(const r of UP.sales.rows){const c=String(r[UP.sales.map.rep]??'').trim(),n=String(r[UP.sales.map.repName]??'').trim();if(c&&n&&!byN.has(norm(n)))byN.set(norm(n),c)}const cnt=new Map(),add=v=>{const r=byN.get(norm(v));if(r)cnt.set(r,(cnt.get(r)||0)+1)};
   if(UP.cust&&UP.cust.map.rep>=0)for(const r of UP.cust.rows)add(String(r[UP.cust.map.rep]??''));
   if(!cnt.size&&DATA&&DATA.selfName&&byN.has(norm(DATA.selfName)))return byN.get(norm(DATA.selfName));
   if(!cnt.size){const names=new Set(),codes=new Set();
@@ -421,8 +424,9 @@ function build(){
   else if(DATA){const re=DATA.customers.map(c=>{let i=byKey.get(key(c[2],c[0]));if(i==null)i=byKey.get('n:'+norm(c[0]));return i??addC(c[0],c[1],c[2],c[3])});
     return{customers,sectors:DATA.sectors,items:DATA.items,months:DATA.months,reps:DATA.reps||[],self:DATA.self??-1,selfName:DATA.selfName||'',rows:DATA.rows.map(r=>r.length>6?[re[r[0]],r[1],r[2],r[3],r[4],r[5],r[6]]:[re[r[0]],r[1],r[2],r[3],r[4],r[5]])}}
   const useR=reps.length>0,self=useR?reps.indexOf(UP.self):-1;
+  if(useR){const L=repLabels();for(let i=0;i<reps.length;i++)reps[i]=L.get(reps[i])||reps[i]}
   const rows=[...agg.values()].map(o=>{const a=[o[0],o[1],o[2],o[3],Math.round(o[4]*100)/100,Math.round(o[5]*100)/100];if(useR)a.push(o[6]);return a});
-  return{customers,sectors,items,months,reps,self,selfName:useR?UP.self:'',rows};
+  return{customers,sectors,items,months,reps,self,selfName:useR&&self>=0?reps[self]:'',rows};
 }
 async function publish(){
   if(!CFG.user||!CFG.tok){$('pubStatus').textContent='اربط حساب GitHub أولاً من الإعدادات بالأعلى.';$('setBox').open=true;return}
