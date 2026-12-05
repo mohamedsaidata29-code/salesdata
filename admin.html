@@ -83,6 +83,7 @@ select,.inp{background:var(--card);border:1px solid var(--line);border-radius:12
 .files th,.files td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start}
 .files th{color:var(--mut);font-weight:600}
 .xbtn{background:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer;color:var(--red)}
+.sumbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.sumbox>div{border-radius:12px;padding:12px 14px;border:1px solid var(--line)}.sumbox b{display:block;font-size:22px;font-weight:800}.sumbox span{font-size:14px;color:var(--mut)}
 .pubrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .status{color:var(--mut);font-size:14px}
 </style>
@@ -99,6 +100,7 @@ select,.inp{background:var(--card);border:1px solid var(--line);border-radius:12
     </details>
     <div class="status">ارفع ملف العملاء و/أو ملف المبيعات من الشريط الجانبي، راجع الأعمدة، ثم اضغط «نشر للمستخدمين». لو رفعت ملف المبيعات فقط تُستخدم قائمة العملاء المنشورة حالياً.</div>
     <div class="maps" id="maps"></div>
+    <div class="sumbox hide" id="sumBox"></div>
     <div class="pubrow"><button class="btn" id="publish" disabled>نشر للمستخدمين</button><span class="status" id="pubStatus"></span></div>
     <h2 style="font-size:17px">ملفات Excel المرفوعة</h2>
     <div class="scroll"><table class="files stack"><thead><tr><th>الملف</th><th>الحجم</th><th></th></tr></thead><tbody id="filesBody"><tr><td colspan="3">لا توجد ملفات بعد.</td></tr></tbody></table></div>
@@ -242,11 +244,11 @@ function render(){
   const pc=x=>n?(x/n*100).toFixed(1)+'%':'0%',li=(col,lab,v)=>'<div><i style="background:'+col+'"></i>'+lab+' <b class="num">'+fmt(v)+'</b> <span class="num" style="color:var(--mut)">('+pc(v)+')</span></div>';
   $('leg').innerHTML=li('#1e9e3e',R?'مباع لهم من المندوب':'مباع لهم',C.ny)+(R?li('#8b5cf6','مندوب آخر فقط',C.no):'')+li('#e03131','غير مباع لهم',C.nn);
   // bars
-  const keys=[...new Set([...C.sec.keys(),...(R?C.secO.keys():[])])].map(k=>[k,C.sec.get(k)||0,C.secO.get(k)||0]).sort((a,b)=>b[1]+b[2]-a[1]-a[2]);
+  const keys=[...new Set([...C.sec.keys(),...(R?C.secO.keys():[])])].filter(k=>String(D.sectors[k]??'').trim()).map(k=>[k,C.sec.get(k)||0,C.secO.get(k)||0]).sort((a,b)=>b[1]+b[2]-a[1]-a[2]);
   const mx=Math.max(1,...keys.map(s=>Math.max(s[1],R?s[2]:0)));
   const bar=(v,col)=>'<div><div class="bv num">'+esc(fmt(v))+'</div><div class="b" style="height:'+Math.max(1,v/mx*80)+'%;background:'+col+'"></div></div>';
   $('bars').innerHTML=keys.length?keys.map((s,k)=>'<div class="bc"><div class="pair">'+(R?bar(s[1],'#1677ff')+bar(s[2],'#8b5cf6'):bar(s[1],COLORS[k%COLORS.length]))+'</div></div>').join(''):'<div class="empty" style="width:100%">لا مبيعات في هذه الفترة.</div>';
-  $('blab').innerHTML=keys.map(s=>'<span>'+esc(D.sectors[s[0]]||'بدون قطاع')+'</span>').join('');
+  $('blab').innerHTML=keys.map(s=>'<span>'+esc(D.sectors[s[0]])+'</span>').join('');
   renderDetail(C);
 }
 function renderDetail(C){
@@ -256,7 +258,7 @@ function renderDetail(C){
   const bySec=new Map();for(const o of g.values()){if(!bySec.has(o.s))bySec.set(o.s,[]);bySec.get(o.s).push(o)}
   let h='';let k=0;
   for(const[s,arr]of bySec){arr.sort((a,b)=>(b.own-a.own)||(b.v-a.v));const bg='background:'+(k++%2?'light-dark(#ece6fb,#2a2145)':'light-dark(#d9e9ff,#16294a)');
-    arr.forEach((o,j)=>{const st=o.own?'':' style="color:var(--purple)"';h+='<tr>'+(j?'':'<td class="sec" rowspan="'+arr.length+'" style="'+bg+'">'+esc(DATA.sectors[s]||'بدون قطاع')+'</td>')+'<td'+st+'>'+esc(DATA.items[o.i]||'—')+'</td>'+(R?'<td'+st+'>'+esc(DATA.reps[o.rp]||'—')+'</td>':'')+'<td class="num"'+st+'>'+esc(fmt2(o.q))+'</td><td class="num"'+st+'>'+esc(fmt(o.v))+'</td></tr>'})}
+    arr.forEach((o,j)=>{const st=o.own?'':' style="color:var(--purple)"';h+='<tr>'+(j?'':'<td class="sec" rowspan="'+arr.length+'" style="'+bg+'">'+esc(DATA.sectors[s]||'—')+'</td>')+'<td'+st+'>'+esc(DATA.items[o.i]||'—')+'</td>'+(R?'<td'+st+'>'+esc(DATA.reps[o.rp]||'—')+'</td>':'')+'<td class="num"'+st+'>'+esc(fmt2(o.q))+'</td><td class="num"'+st+'>'+esc(fmt(o.v))+'</td></tr>'})}
   $('detTitle').textContent='تفاصيل مبيعات العميل : '+DATA.customers[selCust][0];
   $('detBody').innerHTML=h||'<tr><td colspan="'+(R?5:4)+'" class="empty">لا مبيعات لهذا العميل في هذه الفترة.</td></tr>';
   $('detail').classList.remove('hide');
@@ -338,10 +340,19 @@ function drawMaps(){
   const reps=repList();
   if(reps.length){if(UP.self==null||!reps.includes(UP.self))UP.self=defaultRep(reps);
     h.push('<div class="map"><h3>مندوب ملف العملاء</h3><div class="fn">مبيعاته تظهر كمبيعات المندوب، وباقي المندوبين لنفس العملاء تظهر منفصلة.</div><div class="mrow"><span>المندوب</span><select id="selfRep">'+reps.map(r=>'<option'+(r===UP.self?' selected':'')+'>'+esc(r)+'</option>').join('')+'</select></div></div>')}
-  $('maps').innerHTML=h.join('');
+  $('maps').innerHTML=h.join('');updSummary();
   $('publish').disabled=!UP.sales&&!UP.cust;
 }
-$('maps').onchange=e=>{const s=e.target;if(s.id==='selfRep'){UP.self=s.value;return}if(s.dataset.k){UP[s.dataset.k].map[s.dataset.f]=+s.value;if(s.dataset.f==='rep'||s.dataset.f==='name'||s.dataset.f==='code')drawMaps()}};
+$('maps').onchange=e=>{const s=e.target;if(s.id==='selfRep'){UP.self=s.value;updSummary();return}if(s.dataset.k){UP[s.dataset.k].map[s.dataset.f]=+s.value;if(s.dataset.f==='rep'||s.dataset.f==='name'||s.dataset.f==='code')drawMaps();else updSummary()}};
+function updSummary(){
+  const box=$('sumBox');if(!UP.sales){box.classList.add('hide');return}
+  try{const D=build(),m=UP.sales.map;let own=0,oth=0,file=0;
+    for(const r of UP.sales.rows){if(m.name>=0&&String(r[m.name]??'').trim()||m.code>=0&&String(r[m.code]??'').trim())file+=toNum(r[m.value])}
+    const R=D.reps&&D.reps.length&&D.self>=0;for(const r of D.rows){if(!R||r[6]===D.self)own+=r[5];else oth+=r[5]}
+    const c=(lab,v,col)=>'<div style="border-color:'+col+'"><span>'+lab+'</span><b class="num" style="color:'+col+'">'+esc(fmt(v))+' جنيه</b></div>';
+    box.innerHTML=c('إجمالي قيمة ملف المبيعات',file,'var(--ink)')+c(R?'مبيعات المندوب الأساسي'+(UP.self?' ('+esc(UP.self)+')':''):'مبيعات المندوب',own,'#1677ff')+(R?c('مبيعات المندوبين الآخرين لعملائه',oth,'#8b5cf6')+c('مستبعد (مندوبين آخرين لعملاء خارج قائمته)',file-own-oth,'var(--mut)'):'');
+    box.classList.remove('hide')}catch(e){box.classList.add('hide')}
+}
 function repList(){const u=UP.sales;if(!u||u.map.rep<0)return[];const c=new Map();for(const r of u.rows){const v=String(r[u.map.rep]??'').trim();if(v)c.set(v,(c.get(v)||0)+1)}return[...c.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
 function defaultRep(reps){
   const byN=new Map(reps.map(r=>[norm(r),r])),cnt=new Map(),add=v=>{const r=byN.get(norm(v));if(r)cnt.set(r,(cnt.get(r)||0)+1)};
