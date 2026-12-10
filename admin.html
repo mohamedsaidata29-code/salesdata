@@ -169,7 +169,7 @@ select,.inp{background:var(--card);border:1px solid var(--line);border-radius:12
       <div class="card box">
         <div class="bhead"><h2 id="custTitle">قائمة العملاء</h2><div class="search"><input class="inp" id="q" type="search" placeholder="بحث عن عميل …" aria-label="بحث عن عميل"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></div></div>
         <div class="chips" id="chips"><button class="chip" data-f="all" aria-pressed="true">الكل</button><button class="chip" data-f="y" aria-pressed="false">مباع لهم</button><button class="chip" data-f="n" aria-pressed="false">غير مباع لهم</button><button class="chip hide" data-f="o" id="chipO" aria-pressed="false">مندوب آخر فقط</button><button class="chip" data-f="x" aria-pressed="false">خارج القائمة</button></div>
-        <div class="wrap"><table class="tbl"><thead><tr><th>#</th><th>اسم العميل</th><th>الشركة</th><th id="thOwn">المبيعات</th><th id="thOth" class="hide">مبيعات آخرين</th><th>حالة البيع</th></tr></thead><tbody id="custBody"><tr><td colspan="5" class="empty">جارٍ التحميل…</td></tr></tbody></table></div>
+        <div class="wrap"><table class="tbl"><thead><tr><th>#</th><th>اسم العميل</th><th>كود العميل</th><th id="thOwn">المبيعات</th><th id="thOth" class="hide">مبيعات آخرين</th><th>حالة البيع</th></tr></thead><tbody id="custBody"><tr><td colspan="5" class="empty">جارٍ التحميل…</td></tr></tbody></table></div>
         <button class="btn ghost more hide" id="moreBtn">عرض المزيد</button>
       </div>
       <div class="card box hide" id="detail">
@@ -234,7 +234,7 @@ function render(){
   // table
   const ql=query.trim().toLowerCase(),list=[];
   D.customers.forEach((c,i)=>{const t=C.st(i);if(t==='x'&&!C.sold(i))return;if(filter!=='all'&&filter!==t)return;if(ql&&!(c[0]+' '+c[1]+' '+(c[2]||'')).toLowerCase().includes(ql))return;list.push(i)});
-  $('custBody').innerHTML=list.length?list.slice(0,shown).map((i,k)=>{const c=D.customers[i],t=C.st(i);return '<tr data-i="'+i+'"'+(i===selCust?' class="sel"':'')+'><td>'+(k+1)+'</td><td class="r">'+esc(c[0])+'</td><td>'+esc(c[1]||'—')+'</td><td class="num">'+esc(fmt(C.val[i]))+'</td>'+(R?'<td class="num" style="color:var(--purple)">'+(C.oth[i]?esc(fmt(C.oth[i])):'—')+'</td>':'')+'<td><span class="pill '+t+'">'+STL[t]+'</span></td></tr>'}).join(''):'<tr><td colspan="'+cols+'" class="empty">لا توجد نتائج.</td></tr>';
+  $('custBody').innerHTML=list.length?list.slice(0,shown).map((i,k)=>{const c=D.customers[i],t=C.st(i);return '<tr data-i="'+i+'"'+(i===selCust?' class="sel"':'')+'><td>'+(k+1)+'</td><td class="r">'+esc(c[0])+'</td><td class="num">'+esc(c[2]||'—')+'</td><td class="num">'+esc(fmt(C.val[i]))+'</td>'+(R?'<td class="num" style="color:var(--purple)">'+(C.oth[i]?esc(fmt(C.oth[i])):'—')+'</td>':'')+'<td><span class="pill '+t+'">'+STL[t]+'</span></td></tr>'}).join(''):'<tr><td colspan="'+cols+'" class="empty">لا توجد نتائج.</td></tr>';
   $('moreBtn').classList.toggle('hide',list.length<=shown);
   // donut
   const n=C.nl,Rr=70,L=2*Math.PI*Rr,seg=[[C.ny,'#1e9e3e'],[C.no,'#8b5cf6'],[C.nn,'#e03131']];let off=0,dh='';
@@ -304,7 +304,7 @@ const ALIAS={
   name:['اسمالعميل','العميل','عميل','اسم','customername','customer','name','name1','soldtoname','soldtopartyname','clientname','client'],
   code:['كودالعميل','رقمالعميل','كود','code','customercode','customerno','customernumber','soldto','soldtoparty','kunnr','account'],
   company:['الشركه','شركه','اسمالشركه','company','companyname','companycode','salesorg','salesorganization'],
-  sector:['القطاع','قطاع','sector','division','segment','businessline','الخط','القسم'],
+  sector:['sectorname','اسمالقطاع','القطاع','قطاع','sector','division','segment','businessline','الخط','القسم'],
   item:['اسمالصنف','الصنف','صنف','materialname','materialdesc','itemdescription','item','itemname','material','materialdescription','product','productname','description','الماده'],
   qty:['الكميه','كميه','qty','quantity','billedquantity','billingqty','invoicedquantity','units'],
   value:['صافيالقيمه','صافيالمبيعات','netsales','netsalesvalue','salesvalue','netvalue','القيمه','قيمه','المبيعات','اجماليالمبيعات','صافيالمبيعات','المبلغ','value','amount','netvalue','sales','salesvalue','total','netamount','revenue'],
