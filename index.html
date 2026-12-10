@@ -146,6 +146,7 @@ select,.inp{background:var(--card);border:1px solid var(--line);border-radius:12
 .pill.y{background:light-dark(#d9f7de,#173d22);color:light-dark(#137a2c,#7ee29a)}
 .pill.x{background:light-dark(#fff0e0,#3d2a12);color:light-dark(#d9480f,#ffb37a)}
 .pill.o{background:light-dark(#efe7ff,#2a2145);color:light-dark(#6d3fd6,#c4a8ff)}
+.pill.c{background:light-dark(#fff3bf,#3d3210);color:light-dark(#b35c00,#ffd43b)}
 .pill.n{background:light-dark(#ffe0e0,#4a1c1c);color:light-dark(#c92a2a,#ff9b9b)}
 .more{display:block;margin:10px auto 0}
 .empty{color:var(--mut);text-align:center;padding:30px 10px}
@@ -168,7 +169,7 @@ select,.inp{background:var(--card);border:1px solid var(--line);border-radius:12
     <div class="col">
       <div class="card box">
         <div class="bhead"><h2 id="custTitle">قائمة العملاء</h2><div class="search"><input class="inp" id="q" type="search" placeholder="بحث عن عميل …" aria-label="بحث عن عميل"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></div></div>
-        <div class="chips" id="chips"><button class="chip" data-f="all" aria-pressed="true">الكل</button><button class="chip" data-f="y" aria-pressed="false">مباع لهم</button><button class="chip" data-f="n" aria-pressed="false">غير مباع لهم</button><button class="chip hide" data-f="o" id="chipO" aria-pressed="false">مندوب آخر فقط</button><button class="chip" data-f="x" aria-pressed="false">خارج القائمة</button></div>
+        <div class="chips" id="chips"><button class="chip" data-f="all" aria-pressed="true">الكل</button><button class="chip" data-f="y" aria-pressed="false">مباع لهم</button><button class="chip" data-f="n" aria-pressed="false">غير مباع لهم</button><button class="chip" data-f="c" aria-pressed="false">إشعار</button><button class="chip hide" data-f="o" id="chipO" aria-pressed="false">مندوب آخر فقط</button><button class="chip" data-f="x" aria-pressed="false">خارج القائمة</button></div>
         <div class="wrap"><table class="tbl"><thead><tr><th>#</th><th>اسم العميل</th><th>كود العميل</th><th id="thOwn">المبيعات</th><th id="thOth" class="hide">مبيعات آخرين</th><th>حالة البيع</th></tr></thead><tbody id="custBody"><tr><td colspan="5" class="empty">جارٍ التحميل…</td></tr></tbody></table></div>
         <button class="btn ghost more hide" id="moreBtn">عرض المزيد</button>
       </div>
@@ -210,11 +211,11 @@ function compute(){
     if(isOwn(r)){val[r[0]]+=r[5];qty[r[0]]+=r[4];total+=r[5];if(r[4]||r[5])items.add(r[2]);sec.set(r[1],(sec.get(r[1])||0)+r[5])}
     else{oth[r[0]]+=r[5];othq[r[0]]+=r[4];totalO+=r[5];secO.set(r[1],(secO.get(r[1])||0)+r[5])}}
   const sold=i=>val[i]!==0||qty[i]!==0,soldO=i=>oth[i]!==0||othq[i]!==0;
-  const st=i=>D.customers[i][3]?'x':sold(i)?'y':soldO(i)?'o':'n';
-  let ny=0,no=0,nl=0,nx=0,vx=0,nOth=0;for(let i=0;i<nC;i++){if(D.customers[i][3]){if(sold(i)){nx++;vx+=val[i]}}else{nl++;const t=st(i);if(t==='y')ny++;else if(t==='o')no++;if(soldO(i))nOth++}}
-  return{val,oth,total,totalO,items:items.size,sec,secO,ny,no,nn:nl-ny-no,nl,nx,vx,nOth,sold,st,pm};
+  const st=i=>D.customers[i][3]?'x':val[i]<0?'c':sold(i)?'y':soldO(i)?'o':'n';
+  let ny=0,no=0,nc=0,nl=0,nx=0,vx=0,nOth=0;for(let i=0;i<nC;i++){if(D.customers[i][3]){if(sold(i)){nx++;vx+=val[i]}}else{nl++;const t=st(i);if(t==='y')ny++;else if(t==='o')no++;else if(t==='c')nc++;if(soldO(i))nOth++}}
+  return{val,oth,total,totalO,items:items.size,sec,secO,ny,no,nn:nl-ny-no-nc,nc,nl,nx,vx,nOth,sold,st,pm};
 }
-const STL={y:'مباع لهم',o:'مندوب آخر فقط',n:'غير مباع لهم',x:'خارج القائمة'};
+const STL={y:'مباع لهم',c:'إشعار',o:'مندوب آخر فقط',n:'غير مباع لهم',x:'خارج القائمة'};
 function render(){
   const R=hasRep();
   $('othCard').classList.toggle('hide',!R);$('chipO').classList.toggle('hide',!R);$('thOth').classList.toggle('hide',!R);$('thRep').classList.toggle('hide',!R);$('barLeg').classList.toggle('hide',!R);
@@ -237,11 +238,11 @@ function render(){
   $('custBody').innerHTML=list.length?list.slice(0,shown).map((i,k)=>{const c=D.customers[i],t=C.st(i);return '<tr data-i="'+i+'"'+(i===selCust?' class="sel"':'')+'><td>'+(k+1)+'</td><td class="r">'+esc(c[0])+'</td><td class="num">'+esc(c[2]||'—')+'</td><td class="num">'+esc(fmt(C.val[i]))+'</td>'+(R?'<td class="num" style="color:var(--purple)">'+(C.oth[i]?esc(fmt(C.oth[i])):'—')+'</td>':'')+'<td><span class="pill '+t+'">'+STL[t]+'</span></td></tr>'}).join(''):'<tr><td colspan="'+cols+'" class="empty">لا توجد نتائج.</td></tr>';
   $('moreBtn').classList.toggle('hide',list.length<=shown);
   // donut
-  const n=C.nl,Rr=70,L=2*Math.PI*Rr,seg=[[C.ny,'#1e9e3e'],[C.no,'#8b5cf6'],[C.nn,'#e03131']];let off=0,dh='';
+  const n=C.nl,Rr=70,L=2*Math.PI*Rr,seg=[[C.ny,'#1e9e3e'],[C.no,'#8b5cf6'],[C.nc,'#f59f00'],[C.nn,'#e03131']];let off=0,dh='';
   for(const[v,col]of seg){if(!v||!n)continue;dh+='<circle cx="100" cy="100" r="'+Rr+'" fill="none" stroke="'+col+'" stroke-width="36" stroke-dasharray="'+(L*v/n)+' '+L+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 100 100)"/>';off+=L*v/n}
   $('donut').innerHTML='<circle cx="100" cy="100" r="'+Rr+'" fill="none" stroke="var(--line)" stroke-width="36"/>'+dh+'<text x="100" y="98" text-anchor="middle" font-size="26" font-weight="800" fill="currentColor">'+esc(fmt(n))+'</text><text x="100" y="124" text-anchor="middle" font-size="17" fill="currentColor">عميل</text>';
   const pc=x=>n?(x/n*100).toFixed(1)+'%':'0%',li=(col,lab,v)=>'<div><i style="background:'+col+'"></i>'+lab+' <b class="num">'+fmt(v)+'</b> <span class="num" style="color:var(--mut)">('+pc(v)+')</span></div>';
-  $('leg').innerHTML=li('#1e9e3e',R?'مباع لهم من المندوب':'مباع لهم',C.ny)+(R?li('#8b5cf6','مندوب آخر فقط',C.no):'')+li('#e03131','غير مباع لهم',C.nn);
+  $('leg').innerHTML=li('#1e9e3e',R?'مباع لهم من المندوب':'مباع لهم',C.ny)+(R?li('#8b5cf6','مندوب آخر فقط',C.no):'')+(C.nc?li('#f59f00','إشعار',C.nc):'')+li('#e03131','غير مباع لهم',C.nn);
   // bars
   const keys=[...new Set([...C.sec.keys(),...(R?C.secO.keys():[])])].filter(k=>String(D.sectors[k]??'').trim()).map(k=>[k,C.sec.get(k)||0,C.secO.get(k)||0]).sort((a,b)=>b[1]+b[2]-a[1]-a[2]);
   const mx=Math.max(1,...keys.map(s=>Math.max(s[1],R?s[2]:0)));
