@@ -309,11 +309,12 @@ const ALIAS={
   item:['اسمالصنف','الصنف','صنف','materialname','materialdesc','itemdescription','item','itemname','material','materialdescription','product','productname','description','الماده'],
   qty:['الكميه','كميه','qty','quantity','billedquantity','billingqty','invoicedquantity','units'],
   value:['صافيالقيمه','صافيالمبيعات','netsales','netsalesvalue','salesvalue','netvalue','القيمه','قيمه','المبيعات','اجماليالمبيعات','صافيالمبيعات','المبلغ','value','amount','netvalue','sales','salesvalue','total','netamount','revenue'],
+  stype:['saletype','نوعالبيعه','salescategory'],
   repName:['actualsalesrepname','اسمالمندوب','salesrepname','repname','salesemployeename','salesmanname','اسممندوبالمبيعات'],
   rep:['actualsalesrep','المندوب','مندوب','اسمالمندوب','مندوبالمبيعات','salesrep','salesman','salesperson','salesemployee','salesemployeename','representative','rep','sr','employee','المسئول','المسؤول'],
   date:['التاريخ','تاريخ','الشهر','شهر','date','billingdate','invoicedate','month','period','postingdate']};
 const FIELDS={cust:[['name','اسم العميل',1],['code','كود العميل',0],['company','الشركة',0],['rep','المندوب',0]],
-  sales:[['name','العميل',1],['code','كود العميل',0],['company','الشركة',0],['sector','القطاع',0],['item','الصنف',1],['qty','الكمية',0],['value','القيمة',1],['rep','المندوب (كود)',0],['repName','اسم المندوب',0],['date','التاريخ / الشهر',0]]};
+  sales:[['name','العميل',1],['code','كود العميل',0],['company','الشركة',0],['sector','القطاع',0],['item','الصنف',1],['qty','الكمية',0],['value','القيمة',1],['rep','المندوب (كود)',0],['repName','اسم المندوب',0],['stype','نوع البيعة',0],['date','التاريخ / الشهر',0]]};
 const UP={cust:null,sales:null,self:null};
 const BAD={value:/return|مرتجع|discount|خصم|tax|ضريب|cost|تكلف|qty|quantity|كميه/,qty:/return|مرتجع|free|مجاني|bonus/,item:/code|كود/,name:/code|كود/};
 function guess(headers,f){const bad=BAD[f],hs=headers.map(h=>{const n=norm(h);return bad&&bad.test(n)?'\u0000':n}),al=ALIAS[f];
@@ -417,7 +418,7 @@ function build(){
   const sM=new Map(),iM=new Map(),mM=new Map(),agg=new Map(),reps=[],rM=new Map();
   if(UP.sales){const{rows,map}=UP.sales,useRep=map.rep>=0&&UP.self!=null,selfN=useRep?norm(UP.self):'';
     for(const r of rows){const n=cell(r,map.name),code=cell(r,map.code);if(!n&&!code)continue;
-      const rn=useRep?cell(r,map.rep):'',own=!useRep||norm(rn)===selfN,ri=useRep?idx(reps,rM,rn||'—'):-1;
+      const rn=useRep?cell(r,map.rep):'',ty=map.stype>=0?cell(r,map.stype):'',useTy=useRep&&ty!=='',own=useTy?!/other|آخر|اخر/i.test(ty):(!useRep||norm(rn)===selfN),ri=!useRep?-1:useTy?idx(reps,rM,own?UP.self:(norm(rn)===selfN?'مندوب آخر':(rn||'—'))):idx(reps,rM,rn||'—');
       let ci=byKey.get(key(code,n));if(ci==null&&code)ci=byKey.get('n:'+norm(n));if(ci==null){if(!own)continue;ci=addC(n||code,cell(r,map.company),code,1)}
       const s=idx(sectors,sM,cell(r,map.sector)),it=idx(items,iM,cell(r,map.item)),mo=map.date>=0?toMonth(r[map.date]):'';
       const m=mo?idx(months,mM,mo):-1,k=ci+'|'+s+'|'+it+'|'+m+'|'+ri;
