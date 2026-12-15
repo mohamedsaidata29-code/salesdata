@@ -106,22 +106,24 @@ select,.inp{background:var(--card);border:1px solid var(--line);border-radius:12
   </section>
 
 <style>
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}.kpis>.kpi{grid-column:span 3}.kpis>.money{grid-column:span 2}.kpis>.money.hide+.kpi{}#outCard{order:2}#othCard{order:1}.kpis>.cnt{order:3}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis>.kpi,.kpis>.money{grid-column:span 1}}
+@media(max-width:520px){.kpis{grid-template-columns:1fr}}
 .kpi{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px}
 .kpi .t{color:var(--ink);font-weight:600;font-size:16px}
 .kpi .v{font-size:clamp(22px,2.4vw,30px);font-weight:800;line-height:1.2}
 .kpi .v small{font-size:.75em;font-weight:700}
-.kpi .ic{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;flex:none}
+.kpi .ic{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;flex:none}
 .kpi .ic svg{width:32px;height:32px}
 .kpi .bar{height:3px;width:38px;border-radius:2px;margin-top:4px}
 @media(max-width:480px){.kpis{grid-template-columns:1fr}}
 </style>
   <section class="kpis">
-    <div class="card kpi" style="background:light-dark(#f2fbf4,#122a1b)"><div><div class="t" id="kSalesT">إجمالي المبيعات</div><div class="v num" id="kSales">—</div><div class="num" id="kSalesN" style="font-weight:700;color:var(--green);font-size:14px"></div><div class="bar" style="background:var(--green)"></div></div><div class="ic" style="background:#22b14c"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v4c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 10v4c0 1.7 3.1 3 7 3s7-1.3 7-3v-4M5 14v4c0 1.7 3.1 3 7 3s7-1.3 7-3v-4"/></svg></div></div>
-    <div class="card kpi hide" id="othCard" style="background:light-dark(#f5f0ff,#221a38)"><div><div class="t">مبيعات المناديب الأخرى لعملائه الأساسيين</div><div class="v num" id="kOth">—</div><div class="num" id="kOthN" style="font-weight:700;color:var(--purple);font-size:15px"></div><div class="bar" style="background:var(--purple)"></div></div><div class="ic" style="background:var(--purple)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-3.5 2.7-6 6-6s6 2.5 6 6M14 14.5c.9-.4 1.9-.5 3-.5 2.8 0 5 2 5 5"/></svg></div></div>
-    <div class="card kpi"><div><div class="t">عدد العملاء</div><div class="v num" id="kCust">—</div><div class="bar" style="background:var(--blue)"></div></div><div class="ic" style="background:var(--blue)"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="8" r="3.5"/><circle cx="5.5" cy="9.5" r="2.5"/><circle cx="18.5" cy="9.5" r="2.5"/><path d="M5 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5zM0.5 19c0-3 2-4.8 4.6-5-1.1 1.4-1.6 3-1.6 5zM23.5 19c0-3-2-4.8-4.6-5 1.1 1.4 1.6 3 1.6 5z"/></svg></div></div>
-    <div class="card kpi" style="background:light-dark(#fff8f0,#2e2112)"><div><div class="t">عدد الأصناف</div><div class="v num" id="kItems">—</div><div class="bar" style="background:var(--orange)"></div></div><div class="ic" style="background:var(--orange)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10"/></svg></div></div>
-    <div class="card kpi" style="background:light-dark(#fff5f5,#2e1616)"><div><div class="t">مبيعات المندوب خارج قائمته</div><div class="v num" id="kOut">—</div><div class="num" id="kOutV" style="font-weight:700;color:var(--red);font-size:15px"></div><div class="bar" style="background:var(--red)"></div></div><div class="ic" style="background:var(--red)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M19 8v5M19 16.5v.5"/></svg></div></div>
+    <div class="card kpi money" style="background:light-dark(#f2fbf4,#122a1b)"><div><div class="t" id="kSalesT">إجمالي المبيعات</div><div class="v num" id="kSales">—</div><div class="delta" id="dSales"></div><div id="kSalesN" style="font-weight:700;color:var(--green);font-size:14px"></div><div class="bar" style="background:var(--green)"></div></div><div class="ic" style="background:#22b14c"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v4c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 10v4c0 1.7 3.1 3 7 3s7-1.3 7-3v-4M5 14v4c0 1.7 3.1 3 7 3s7-1.3 7-3v-4"/></svg></div></div>
+    <div class="card kpi money hide" id="othCard" style="background:light-dark(#f5f0ff,#221a38)"><div><div class="t">مبيعات المناديب الأخرى لعملائه الأساسيين</div><div class="v num" id="kOth">—</div><div class="delta" id="dOth"></div><div class="num" id="kOthN" style="font-weight:700;color:var(--purple);font-size:15px"></div><div class="bar" style="background:var(--purple)"></div></div><div class="ic" style="background:var(--purple)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-3.5 2.7-6 6-6s6 2.5 6 6M14 14.5c.9-.4 1.9-.5 3-.5 2.8 0 5 2 5 5"/></svg></div></div>
+    <div class="card kpi cnt"><div><div class="t">عدد العملاء</div><div class="v num" id="kCust">—</div><div class="bar" style="background:var(--blue)"></div></div><div class="ic" style="background:var(--blue)"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="8" r="3.5"/><circle cx="5.5" cy="9.5" r="2.5"/><circle cx="18.5" cy="9.5" r="2.5"/><path d="M5 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5zM0.5 19c0-3 2-4.8 4.6-5-1.1 1.4-1.6 3-1.6 5zM23.5 19c0-3-2-4.8-4.6-5 1.1 1.4 1.6 3 1.6 5z"/></svg></div></div>
+    <div class="card kpi cnt" style="background:light-dark(#fff8f0,#2e2112)"><div><div class="t">عدد الأصناف</div><div class="v num" id="kItems">—</div><div class="bar" style="background:var(--orange)"></div></div><div class="ic" style="background:var(--orange)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10"/></svg></div></div>
+    <div class="card kpi money" id="outCard" style="background:light-dark(#fff5f5,#2e1616)"><div><div class="t">مبيعات المندوب خارج قائمته</div><div class="v num" id="kOut">—</div><div class="delta" id="dOut"></div><div class="num" id="kOutV" style="font-weight:700;color:var(--red);font-size:15px"></div><div class="bar" style="background:var(--red)"></div></div><div class="ic" style="background:var(--red)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M19 8v5M19 16.5v.5"/></svg></div></div>
   </section>
 
 <style>
@@ -149,6 +151,8 @@ select,.inp{background:var(--card);border:1px solid var(--line);border-radius:12
 .pill.c{background:light-dark(#fff3bf,#3d3210);color:light-dark(#b35c00,#ffd43b)}
 .pill.n{background:light-dark(#ffe0e0,#4a1c1c);color:light-dark(#c92a2a,#ff9b9b)}
 .more{display:block;margin:10px auto 0}
+.delta{font-size:13px;font-weight:700;margin-top:2px}.delta:empty{display:none}.up{color:var(--green)}.dn{color:var(--red)}.flat{color:var(--mut)}
+.dropnote{color:var(--mut);font-size:13px;margin:-4px 0 10px}
 .empty{color:var(--mut);text-align:center;padding:30px 10px}
 .dt td{text-align:center}.dt td.sec{font-weight:700}
 .closeb{background:none;border:0;font-size:22px;cursor:pointer;color:var(--ink);min-width:44px;min-height:44px}
@@ -172,6 +176,11 @@ select,.inp{background:var(--card);border:1px solid var(--line);border-radius:12
         <div class="chips" id="chips"><button class="chip" data-f="all" aria-pressed="true">الكل</button><button class="chip" data-f="y" aria-pressed="false">مباع لهم</button><button class="chip" data-f="n" aria-pressed="false">غير مباع لهم</button><button class="chip" data-f="c" aria-pressed="false">إشعار</button><button class="chip hide" data-f="o" id="chipO" aria-pressed="false">مندوب آخر فقط</button><button class="chip" data-f="x" aria-pressed="false">خارج القائمة</button></div>
         <div class="wrap"><table class="tbl"><thead><tr><th>#</th><th>اسم العميل</th><th>كود العميل</th><th id="thOwn">المبيعات</th><th id="thOth" class="hide">مبيعات آخرين</th><th>حالة البيع</th></tr></thead><tbody id="custBody"><tr><td colspan="5" class="empty">جارٍ التحميل…</td></tr></tbody></table></div>
         <button class="btn ghost more hide" id="moreBtn">عرض المزيد</button>
+      </div>
+      <div class="card box hide" id="dropBox">
+        <div class="bhead"><h2 id="dropTitle">عملاء مشترياتهم وقعت عن متوسطهم</h2></div>
+        <div class="dropnote" id="dropNote"></div>
+        <div class="wrap" style="max-height:360px"><table class="tbl"><thead><tr><th>العميل</th><th>كود العميل</th><th>المتوقع للفترة</th><th>الفعلي</th><th>الفرق</th><th>التغير</th></tr></thead><tbody id="dropBody"></tbody></table></div>
       </div>
       <div class="card box hide" id="detail">
         <div class="bhead"><h2 id="detTitle"></h2><button class="closeb" id="detClose" aria-label="إغلاق">×</button></div>
@@ -249,6 +258,7 @@ function render(){
   const bar=(v,col)=>'<div><div class="bv num">'+esc(fmt(v))+'</div><div class="b" style="height:'+Math.max(1,v/mx*80)+'%;background:'+col+'"></div></div>';
   $('bars').innerHTML=keys.length?keys.map((s,k)=>'<div class="bc"><div class="pair">'+(R?bar(s[1],'#1677ff')+bar(s[2],'#8b5cf6'):bar(s[1],COLORS[k%COLORS.length]))+'</div></div>').join(''):'<div class="empty" style="width:100%">لا مبيعات في هذه الفترة.</div>';
   $('blab').innerHTML=keys.map(s=>'<span>'+esc(D.sectors[s[0]])+'</span>').join('');
+  renderCompare(C);
   renderDetail(C);
 }
 function renderDetail(C){
@@ -262,6 +272,39 @@ function renderDetail(C){
   $('detTitle').textContent='تفاصيل مبيعات العميل : '+DATA.customers[selCust][0];
   $('detBody').innerHTML=h||'<tr><td colspan="'+(R?5:4)+'" class="empty">لا مبيعات لهذا العميل في هذه الفترة.</td></tr>';
   $('detail').classList.remove('hide');
+}
+function monthSums(mi){
+  const D=DATA,n=D.customers.length,own=new Float64Array(n);let base=0,out=0,oth=0;
+  for(const r of D.rows){if(r[3]!==mi)continue;if(isOwn(r)){own[r[0]]+=r[5];if(D.customers[r[0]][3])out+=r[5];else base+=r[5]}else oth+=r[5]}
+  return{own,base,out,oth};
+}
+function monthFactor(key){
+  const now=new Date(),cur=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  if(key!==cur)return 1;
+  const dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();return Math.min(1,now.getDate()/dim);
+}
+function setDelta(id,cur,prev){
+  const el=$(id);if(prev==null){el.textContent='';return}
+  if(Math.abs(prev)<0.5){el.textContent=cur>0?'▲ جديد مقارنة بالشهر اللي فات':'';el.className='delta up';return}
+  const p=(cur-prev)/Math.abs(prev)*100,cls=Math.abs(p)<1?'flat':p>0?'up':'dn',ar=Math.abs(p)<1?'■':p>0?'▲':'▼';
+  el.className='delta '+cls;el.textContent=ar+' '+Math.abs(p).toFixed(1)+'% عن الشهر اللي فات';
+}
+function renderCompare(C){
+  const D=DATA,box=$('dropBox');
+  const sorted=[...D.months].sort(),key=period,ix=sorted.indexOf(key);
+  if(period==='all'||ix<0){['dSales','dOth','dOut'].forEach(i=>$(i).textContent='');box.classList.add('hide');return}
+  const f=monthFactor(key),cur=monthSums(D.months.indexOf(key));
+  const prevKeys=sorted.slice(Math.max(0,ix-3),ix);
+  if(!prevKeys.length){['dSales','dOth','dOut'].forEach(i=>$(i).textContent='');box.classList.remove('hide');$('dropBody').innerHTML='';$('dropNote').textContent='المقارنة محتاجة بيانات شهر سابق على الأقل — اسحب في كويري المبيعات آخر 3 شهور.';return}
+  const last=monthSums(D.months.indexOf(prevKeys[prevKeys.length-1]));
+  setDelta('dSales',cur.base,last.base*f);setDelta('dOut',cur.out,last.out*f);if(hasRep())setDelta('dOth',cur.oth,last.oth*f);else $('dOth').textContent='';
+  const prevs=prevKeys.map(k=>monthSums(D.months.indexOf(k)).own),rows=[];
+  D.customers.forEach((c,i)=>{if(c[3])return;let s=0;for(const p of prevs)s+=p[i];const avg=s/prevs.length;if(avg<=0)return;const exp=avg*f,v=cur.own[i];if(v<exp*0.8)rows.push([i,avg,v,v-exp,(v-exp)/exp*100])});
+  rows.sort((a,b)=>a[3]-b[3]);
+  $('dropTitle').textContent='عملاء مشترياتهم وقعت عن متوسطهم ( '+fmt(rows.length)+' عميل )';
+  $('dropNote').textContent='المتوسط من '+prevKeys.map(mLabel).join(' و ')+(f<1?' — والشهر الحالي لسه ماخلصش، فبنقارنه بـ '+Math.round(f*100)+'% من المتوسط (نسبة الأيام اللي عدّت).':'.')+' بيظهر العميل لو مشترياته أقل من 80% من المتوقع.';
+  $('dropBody').innerHTML=rows.length?rows.map(([i,avg,v,d,p])=>{const c=D.customers[i];return '<tr data-i="'+i+'"><td class="r">'+esc(c[0])+'</td><td class="num">'+esc(c[2]||'—')+'</td><td class="num">'+esc(fmt(avg*f))+'</td><td class="num">'+esc(fmt(v))+'</td><td class="num dn">'+esc(fmt(d))+'</td><td class="num dn">▼ '+esc(Math.abs(p).toFixed(0))+'%</td></tr>'}).join(''):'<tr><td colspan="6" class="empty">مفيش عملاء وقعت مشترياتهم عن متوسطهم.</td></tr>';
+  box.classList.remove('hide');
 }
 function fillMonths(){
   const sel=$('month'),ms=DATA?[...DATA.months].sort().reverse():[];
@@ -297,6 +340,7 @@ $('q').oninput=e=>{query=e.target.value;shown=200;render()};
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;filter=b.dataset.f;shown=200;for(const c of $('chips').children)c.setAttribute('aria-pressed',c===b);render()};
 $('moreBtn').onclick=()=>{shown+=300;render()};
 $('custBody').onclick=e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;selCust=+tr.dataset.i;render();$('detail').scrollIntoView({behavior:'smooth',block:'nearest'})};
+$('dropBody').onclick=e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;selCust=+tr.dataset.i;render();$('detail').scrollIntoView({behavior:'smooth',block:'nearest'})};
 $('detClose').onclick=()=>{selCust=-1;render()};
 
 /* ---------- admin: Excel parsing ---------- */
