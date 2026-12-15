@@ -39,6 +39,8 @@ main{grid-column:1;grid-row:1;padding:24px clamp(14px,2.4vw,32px);display:flex;f
 .top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .top h1{margin:0;font-size:clamp(24px,3vw,34px);font-weight:800;display:flex;align-items:center;gap:10px}
 .tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cmp{font-weight:700;color:var(--mut);display:inline-flex;align-items:center;gap:8px}.cmp b{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 14px;color:var(--ink)}
+.msel{position:relative;display:inline-flex;align-items:center}.msel svg{position:absolute;inset-inline-start:12px;pointer-events:none;color:var(--ink)}.msel select{padding-inline-start:44px;font-weight:700;font-size:18px;min-width:190px}
 select,.inp{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:46px;font-size:16px}
 .btn{border:0;border-radius:12px;padding:10px 18px;min-height:46px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff;display:inline-flex;align-items:center;gap:8px}
 .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
@@ -64,7 +66,8 @@ select,.inp{background:var(--card);border:1px solid var(--line);border-radius:12
   <div class="top">
     <h1><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="24" width="5" height="11" rx="1.5" fill="#1677ff"/><rect x="13" y="19" width="5" height="16" rx="1.5" fill="#1677ff"/><rect x="21" y="22" width="5" height="13" rx="1.5" fill="#1677ff"/><rect x="29" y="14" width="5" height="21" rx="1.5" fill="#1677ff"/><path d="M5 18 15 10l7 6 12-11" fill="none" stroke="#1677ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>لوحة متابعة المبيعات</h1>
     <div class="tools">
-      <select id="month" aria-label="الفترة"></select>
+      <span class="cmp hide" id="cmpChip">مقارنة مع: <b id="cmpM"></b></span>
+      <div class="msel"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/></svg><select id="month" aria-label="الفترة"></select></div>
       <button class="btn" id="refresh"><svg id="refIc" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>تحديث</button>
     </div>
   </div>
@@ -107,6 +110,7 @@ select,.inp{background:var(--card);border:1px solid var(--line);border-radius:12
 
 <style>
 .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}.kpis>.kpi{grid-column:span 3}.kpis>.money{grid-column:span 2}.kpis>.money.hide+.kpi{}#outCard{order:2}#othCard{order:1}.kpis>.cnt{order:3}
+@media(min-width:1700px){.kpis{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.kpis>.kpi,.kpis>.money{grid-column:span 1}.kpi{padding:16px 14px;align-items:flex-start}.kpi .t{font-size:15px}.kpi .ic{width:46px;height:46px;border-radius:14px}.kpi .ic svg{width:26px;height:26px}}
 @media(max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis>.kpi,.kpis>.money{grid-column:span 1}}
 @media(max-width:520px){.kpis{grid-template-columns:1fr}}
 .kpi{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px}
@@ -141,6 +145,8 @@ select,.inp{background:var(--card);border:1px solid var(--line);border-radius:12
 .tbl th{background:var(--head);color:#fff;font-weight:700;padding:10px;position:sticky;top:0;z-index:1}
 .tbl td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:center}
 .tbl td.r{text-align:start}
+.tbl td.cur{background:light-dark(#e8f1ff,#16294a);font-weight:800}.tbl td.prv{background:light-dark(#fdf6e9,#2e2617)}.tbl td .sub{display:block;font-size:12px;font-weight:600;color:var(--mut)}.tbl td .so{display:block;font-size:12px;font-weight:700;color:var(--purple)}.tbl th small{display:block;font-weight:600;opacity:.85}
+.gr{font-weight:800;white-space:nowrap;direction:ltr;unicode-bidi:isolate;display:inline-block}
 .tbl tbody tr{cursor:pointer}.tbl tbody tr:hover{background:light-dark(#f3f7fd,#18243a)}
 .tbl tbody tr.sel{background:light-dark(#d6e6ff,#1c3460)}
 .wrap{max-height:430px;overflow:auto;border:1px solid var(--line);border-radius:10px}
@@ -175,7 +181,7 @@ select,.inp{background:var(--card);border:1px solid var(--line);border-radius:12
       <div class="card box">
         <div class="bhead"><h2 id="custTitle">قائمة العملاء</h2><div class="search"><input class="inp" id="q" type="search" placeholder="بحث عن عميل …" aria-label="بحث عن عميل"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></div></div>
         <div class="chips" id="chips"><button class="chip" data-f="all" aria-pressed="true">الكل</button><button class="chip" data-f="y" aria-pressed="false">مباع لهم</button><button class="chip" data-f="n" aria-pressed="false">غير مباع لهم</button><button class="chip" data-f="c" aria-pressed="false">إشعار</button><button class="chip hide" data-f="o" id="chipO" aria-pressed="false">مندوب آخر فقط</button><button class="chip" data-f="x" aria-pressed="false">خارج القائمة</button></div>
-        <div class="wrap"><table class="tbl"><thead><tr><th>#</th><th>اسم العميل</th><th>كود العميل</th><th id="thOwn">المبيعات</th><th id="thOth" class="hide">مبيعات آخرين</th><th id="thPrev" class="hide">مبيعات المندوب الشهر اللي فات</th><th>حالة البيع</th></tr></thead><tbody id="custBody"><tr><td colspan="5" class="empty">جارٍ التحميل…</td></tr></tbody></table></div>
+        <div class="wrap"><table class="tbl"><thead><tr id="custHead"></tr></thead><tbody id="custBody"><tr><td colspan="5" class="empty">جارٍ التحميل…</td></tr></tbody></table></div>
         <button class="btn ghost more hide" id="moreBtn">عرض المزيد</button>
       </div>
       <div class="card box hide" id="dropBox">
@@ -228,16 +234,17 @@ function compute(){
 const STL={y:'مباع لهم',c:'إشعار',o:'مندوب آخر فقط',n:'غير مباع لهم',x:'خارج القائمة'};
 function render(){
   const R=hasRep();
-  $('othCard').classList.toggle('hide',!R);$('chipO').classList.toggle('hide',!R);$('thOth').classList.toggle('hide',!R);$('thRep').classList.toggle('hide',!R);$('barLeg').classList.toggle('hide',!R);
+  $('othCard').classList.toggle('hide',!R);$('chipO').classList.toggle('hide',!R);$('thRep').classList.toggle('hide',!R);$('barLeg').classList.toggle('hide',!R);
   $('kSalesT').textContent='مبيعات المندوب لعملائه الأساسيين';
-  $('thOwn').textContent=R?'مبيعات المندوب':'المبيعات';
-  const cols=(R?6:5)+(prevInfo()?1:0);
+  const PV0=prevInfo(),cols=PV0?7:5;
+  $('custHead').innerHTML='<th>#</th><th>اسم العميل</th><th>القطاع</th>'+(PV0?'<th>مبيعات الشهر الحالي<small>('+esc(mLabel(period))+')</small></th><th>مبيعات الشهر السابق<small>('+esc(mLabel(PV0.key))+')</small></th><th>نسبة النمو<small>(%)</small></th>':'<th>'+(R?'مبيعات المندوب':'المبيعات')+'</th>')+'<th>حالة البيع</th>';
+  $('cmpChip').classList.toggle('hide',!PV0);if(PV0)$('cmpM').textContent=mLabel(PV0.key);
   if(!DATA||!DATA.customers.length){
     ['kSales','kCust','kItems','kOut','kOth'].forEach(k=>$(k).textContent='—');$('kSalesN').textContent='';$('kOutV').textContent='';$('kOthN').textContent='';['pSales','pOth','pOut','pCust','pCustNow'].forEach(k=>$(k).textContent='');
     $('custBody').innerHTML='<tr><td colspan="'+cols+'" class="empty">'+(ADMIN?'ارفع ملفات Excel وانشرها لتظهر الأرقام هنا.':'لا توجد بيانات منشورة بعد.')+'</td></tr>';
     $('donut').innerHTML='';$('leg').innerHTML='';$('bars').innerHTML='';$('blab').innerHTML='';$('custTitle').textContent='قائمة العملاء';$('moreBtn').classList.add('hide');$('detail').classList.add('hide');return;
   }
-  const C=compute(),D=DATA,PV=prevInfo(),P=!!PV;$('thPrev').classList.toggle('hide',!P);if(P)$('thPrev').textContent='مبيعات المندوب '+mLabel(PV.key);
+  const C=compute(),D=DATA,PV=PV0,P=!!PV,MS=mainSec();
   $('kSales').innerHTML=esc(fmt(C.total-C.vx))+' <small>جنيه</small>';$('kSalesN').textContent=(R&&DATA.reps[DATA.self]?DATA.reps[DATA.self]+' — ':'')+'إجمالي مبيعاته '+fmt(C.total)+' جنيه';
   $('kOth').innerHTML=esc(fmt(C.totalO))+' <small>جنيه</small>';$('kOthN').textContent='لـ '+fmt(C.nOth)+' عميل من عملائه';
   $('kCust').textContent=fmt(C.nl);$('kItems').textContent=fmt(C.items);$('kOut').innerHTML=esc(fmt(C.vx))+' <small>جنيه</small>';$('kOutV').textContent='لـ '+fmt(C.nx)+' عميل خارج قائمته';
@@ -246,7 +253,7 @@ function render(){
   // table
   const ql=query.trim().toLowerCase(),list=[];
   D.customers.forEach((c,i)=>{const t=C.st(i);if(t==='x'&&!C.sold(i))return;if(filter!=='all'&&filter!==t)return;if(ql&&!(c[0]+' '+c[1]+' '+(c[2]||'')).toLowerCase().includes(ql))return;list.push(i)});
-  $('custBody').innerHTML=list.length?list.slice(0,shown).map((i,k)=>{const c=D.customers[i],t=C.st(i);return '<tr data-i="'+i+'"'+(i===selCust?' class="sel"':'')+'><td>'+(k+1)+'</td><td class="r">'+esc(c[0])+'</td><td class="num">'+esc(c[2]||'—')+'</td><td class="num">'+esc(fmt(C.val[i]))+'</td>'+(R?'<td class="num" style="color:var(--purple)">'+(C.oth[i]?esc(fmt(C.oth[i])):'—')+'</td>':'')+(P?'<td class="num" style="color:var(--mut)">'+(PV.s.own[i]?esc(fmt(PV.s.own[i])):'—')+'</td>':'')+'<td><span class="pill '+t+'">'+STL[t]+'</span></td></tr>'}).join(''):'<tr><td colspan="'+cols+'" class="empty">لا توجد نتائج.</td></tr>';
+  $('custBody').innerHTML=list.length?list.slice(0,shown).map((i,k)=>{const c=D.customers[i],t=C.st(i);return '<tr data-i="'+i+'"'+(i===selCust?' class="sel"':'')+'><td>'+(k+1)+'</td><td class="r">'+esc(c[0])+(c[2]?'<span class="sub num">'+esc(c[2])+'</span>':'')+'</td><td>'+esc(MS[i]>=0?D.sectors[MS[i]]:'—')+'</td><td class="num cur">'+esc(fmt(C.val[i]))+(R&&C.oth[i]?'<span class="so">آخرين: '+esc(fmt(C.oth[i]))+'</span>':'')+'</td>'+(P?'<td class="num prv">'+esc(fmt(PV.s.own[i]))+'</td><td class="num">'+growth(C.val[i],PV.s.own[i])+'</td>':'')+'<td><span class="pill '+t+'">'+STL[t]+'</span></td></tr>'}).join(''):'<tr><td colspan="'+cols+'" class="empty">لا توجد نتائج.</td></tr>';
   $('moreBtn').classList.toggle('hide',list.length<=shown);
   // donut
   const n=C.nl,Rr=70,L=2*Math.PI*Rr,seg=[[C.ny,'#1e9e3e'],[C.no,'#8b5cf6'],[C.nc,'#f59f00'],[C.nn,'#e03131']];let off=0,dh='';
@@ -274,6 +281,20 @@ function renderDetail(C){
   $('detTitle').textContent='تفاصيل مبيعات العميل : '+DATA.customers[selCust][0];
   $('detBody').innerHTML=h||'<tr><td colspan="'+(R?5:4)+'" class="empty">لا مبيعات لهذا العميل في هذه الفترة.</td></tr>';
   $('detail').classList.remove('hide');
+}
+let MSc=null,MSd=null;
+function mainSec(){
+  if(MSd===DATA&&MSc)return MSc;
+  const n=DATA.customers.length,best=new Int32Array(n).fill(-1),mx=new Float64Array(n).fill(-Infinity),acc=new Map();
+  for(const r of DATA.rows){if(!String(DATA.sectors[r[1]]??'').trim())continue;const k=r[0]+'|'+r[1],v=(acc.get(k)||0)+Math.abs(r[5])+(isOwn(r)?1e-9:0);acc.set(k,v)}
+  for(const[k,v]of acc){const[c,s]=k.split('|').map(Number);if(v>mx[c]){mx[c]=v;best[c]=s}}
+  MSc=best;MSd=DATA;return best;
+}
+function growth(cur,prev){
+  if(Math.abs(prev)<0.5)return cur>0.5?'<span class="gr up">▲ جديد</span>':'<span class="gr flat">—</span>';
+  const p=(cur-prev)/Math.abs(prev)*100;
+  if(Math.abs(p)<0.05)return '<span class="gr flat">0.0% —</span>';
+  return '<span class="gr '+(p>0?'up':'dn')+'">'+(p>0?'+':'')+p.toFixed(1)+'% '+(p>0?'▲':'▼')+'</span>';
 }
 function prevInfo(){
   if(!DATA||period==='all')return null;
