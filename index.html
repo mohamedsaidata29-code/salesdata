@@ -146,6 +146,9 @@ select,.inp{background:var(--card);border:1px solid var(--line);border-radius:12
 .tbl td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:center}
 .tbl td.r{text-align:start}
 .tbl td.cur{background:light-dark(#e8f1ff,#16294a);font-weight:800}.tbl td.prv{background:light-dark(#fdf6e9,#2e2617)}.tbl td .sub{display:block;font-size:12px;font-weight:600;color:var(--mut)}.tbl td .so{display:block;font-size:12px;font-weight:700;color:var(--purple)}.tbl th small{display:block;font-weight:600;opacity:.85}
+.tbl.t2 thead{position:sticky;top:0;z-index:2}.tbl.t2 th{position:static;border:1px solid #2d4a78}.tbl.t2 th.g1{background:#1d5fbf}.tbl.t2 th.g2{background:#6a3fc7}
+.tbl td.tot{background:light-dark(#f1eaff,#241c3d);font-weight:800}.tbl td.prv2{background:light-dark(#f7f3fd,#1f1a2b)}
+.tbl.t2{font-size:14.5px}.tbl.t2 th{padding:8px 6px}.tbl.t2 td{padding:8px 6px}
 .gr{font-weight:800;white-space:nowrap;direction:ltr;unicode-bidi:isolate;display:inline-block}
 .tbl tbody tr{cursor:pointer}.tbl tbody tr:hover{background:light-dark(#f3f7fd,#18243a)}
 .tbl tbody tr.sel{background:light-dark(#d6e6ff,#1c3460)}
@@ -176,27 +179,27 @@ select,.inp{background:var(--card);border:1px solid var(--line);border-radius:12
 .blab span{flex:1 0 70px;text-align:center;font-size:13px;font-weight:600;overflow-wrap:anywhere}
 @media(max-width:1100px){.grid{grid-template-columns:1fr}}
 </style>
-  <section class="grid">
-    <div class="col">
-      <div class="card box">
+      <div class="card box" id="custCard">
         <div class="bhead"><h2 id="custTitle">قائمة العملاء</h2><div class="search"><input class="inp" id="q" type="search" placeholder="بحث عن عميل …" aria-label="بحث عن عميل"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></div></div>
         <div class="chips" id="chips"><button class="chip" data-f="all" aria-pressed="true">الكل</button><button class="chip" data-f="y" aria-pressed="false">مباع لهم</button><button class="chip" data-f="n" aria-pressed="false">غير مباع لهم</button><button class="chip" data-f="c" aria-pressed="false">إشعار</button><button class="chip hide" data-f="o" id="chipO" aria-pressed="false">مندوب آخر فقط</button><button class="chip" data-f="x" aria-pressed="false">خارج القائمة</button></div>
-        <div class="wrap"><table class="tbl"><thead><tr id="custHead"></tr></thead><tbody id="custBody"><tr><td colspan="5" class="empty">جارٍ التحميل…</td></tr></tbody></table></div>
+        <div class="wrap"><table class="tbl t2"><thead id="custHead"></thead><tbody id="custBody"><tr><td colspan="5" class="empty">جارٍ التحميل…</td></tr></tbody></table></div>
         <button class="btn ghost more hide" id="moreBtn">عرض المزيد</button>
       </div>
+  <div class="card box hide" id="detail">
+        <div class="bhead"><h2 id="detTitle"></h2><button class="closeb" id="detClose" aria-label="إغلاق">×</button></div>
+        <div class="wrap" style="max-height:none"><table class="tbl dt"><thead><tr><th>القطاع</th><th>الصنف</th><th id="thRep" class="hide">المندوب</th><th>الكمية</th><th>القيمة</th></tr></thead><tbody id="detBody"></tbody></table></div>
+      </div>
+  <section class="grid">
+    <div class="col">
+      <div class="card box"><div class="bhead"><h2>المبيعات حسب القطاع</h2></div><div class="leg hide" id="barLeg" style="flex-direction:row;gap:16px;font-size:14px;margin-bottom:4px"><div><i style="background:#1677ff"></i>المندوب</div><div><i style="background:#8b5cf6"></i>مندوبين آخرين</div></div><div class="bars" id="bars"></div><div class="blab" id="blab"></div></div>
       <div class="card box hide" id="dropBox" style="display:none">
         <div class="bhead"><h2 id="dropTitle">عملاء مشترياتهم وقعت عن متوسطهم</h2></div>
         <div class="dropnote" id="dropNote"></div>
         <div class="wrap" style="max-height:360px"><table class="tbl"><thead><tr><th>العميل</th><th>كود العميل</th><th>المتوقع للفترة</th><th>الفعلي</th><th>الفرق</th><th>التغير</th></tr></thead><tbody id="dropBody"></tbody></table></div>
       </div>
-      <div class="card box hide" id="detail">
-        <div class="bhead"><h2 id="detTitle"></h2><button class="closeb" id="detClose" aria-label="إغلاق">×</button></div>
-        <div class="wrap" style="max-height:none"><table class="tbl dt"><thead><tr><th>القطاع</th><th>الصنف</th><th id="thRep" class="hide">المندوب</th><th>الكمية</th><th>القيمة</th></tr></thead><tbody id="detBody"></tbody></table></div>
-      </div>
     </div>
     <div class="col">
       <div class="card box"><div class="bhead"><h2>حالة العملاء</h2></div><div class="donut"><svg id="donut" viewBox="0 0 200 200"></svg><div class="leg" id="leg"></div></div></div>
-      <div class="card box"><div class="bhead"><h2>المبيعات حسب القطاع</h2></div><div class="leg hide" id="barLeg" style="flex-direction:row;gap:16px;font-size:14px;margin-bottom:4px"><div><i style="background:#1677ff"></i>المندوب</div><div><i style="background:#8b5cf6"></i>مندوبين آخرين</div></div><div class="bars" id="bars"></div><div class="blab" id="blab"></div></div>
     </div>
   </section>
 </main>
@@ -236,8 +239,11 @@ function render(){
   const R=hasRep();
   $('othCard').classList.toggle('hide',!R);$('chipO').classList.toggle('hide',!R);$('thRep').classList.toggle('hide',!R);$('barLeg').classList.toggle('hide',!R);
   $('kSalesT').textContent='مبيعات المندوب لعملائه الأساسيين';
-  const PV0=prevInfo(),cols=PV0?7:5;
-  $('custHead').innerHTML='<th>#</th><th>اسم العميل</th><th>القطاع</th>'+(PV0?'<th>مبيعات الشهر الحالي<small>('+esc(mLabel(period))+')</small></th><th>مبيعات الشهر السابق<small>('+esc(mLabel(PV0.key))+')</small></th><th>نسبة النمو<small>(%)</small></th>':'<th>'+(R?'مبيعات المندوب':'المبيعات')+'</th>')+'<th>حالة البيع</th>';
+  const PV0=prevInfo(),cols=4+(PV0?3:1)*(R?2:1);
+  {const mc='<small>('+esc(mLabel(period))+')</small>',mp=PV0?'<small>('+esc(mLabel(PV0.key))+')</small>':'';
+   const grp=(t,cls)=>PV0?'<th colspan="3" class="'+cls+'">'+t+'</th>':'<th class="'+cls+'">'+t+'</th>';
+   const sub=PV0?'<th>الشهر الحالي'+mc+'</th><th>الشهر السابق'+mp+'</th><th>نسبة النمو<small>(%)</small></th>':'';
+   $('custHead').innerHTML='<tr><th rowspan="'+(PV0?2:1)+'">#</th><th rowspan="'+(PV0?2:1)+'">اسم العميل</th><th rowspan="'+(PV0?2:1)+'">القطاع</th>'+grp(R?'مبيعات المندوب الأساسي':'المبيعات','g1')+(R?grp('إجمالي مبيعات العميل','g2'):'')+'<th rowspan="'+(PV0?2:1)+'">حالة البيع</th></tr>'+(PV0?'<tr>'+sub+(R?sub:'')+'</tr>':'');}
   $('cmpChip').classList.toggle('hide',!PV0);if(PV0)$('cmpM').textContent=mLabel(PV0.key);
   if(!DATA||!DATA.customers.length){
     ['kSales','kCust','kItems','kOut','kOth'].forEach(k=>$(k).textContent='—');$('kSalesN').textContent='';$('kOutV').textContent='';$('kOthN').textContent='';['pSales','pOth','pOut','pCust','pCustNow'].forEach(k=>$(k).textContent='');
@@ -253,7 +259,7 @@ function render(){
   // table
   const ql=query.trim().toLowerCase(),list=[];
   D.customers.forEach((c,i)=>{const t=C.st(i);if(t==='x'&&!C.sold(i))return;if(filter!=='all'&&filter!==t)return;if(ql&&!(c[0]+' '+c[1]+' '+(c[2]||'')).toLowerCase().includes(ql))return;list.push(i)});
-  $('custBody').innerHTML=list.length?list.slice(0,shown).map((i,k)=>{const c=D.customers[i],t=C.st(i);return '<tr data-i="'+i+'"'+(i===selCust?' class="sel"':'')+'><td>'+(k+1)+'</td><td class="r">'+esc(c[0])+(c[2]?'<span class="sub num">'+esc(c[2])+'</span>':'')+'</td><td>'+esc(MS[i]>=0?D.sectors[MS[i]]:'—')+'</td><td class="num cur">'+esc(fmt(C.val[i]))+(R&&C.oth[i]?'<span class="so">آخرين: '+esc(fmt(C.oth[i]))+'</span>':'')+'</td>'+(P?'<td class="num prv">'+esc(fmt(PV.s.own[i]))+'</td><td class="num">'+growth(C.val[i],PV.s.own[i])+'</td>':'')+'<td><span class="pill '+t+'">'+STL[t]+'</span></td></tr>'}).join(''):'<tr><td colspan="'+cols+'" class="empty">لا توجد نتائج.</td></tr>';
+  $('custBody').innerHTML=list.length?list.slice(0,shown).map((i,k)=>{const c=D.customers[i],t=C.st(i);return '<tr data-i="'+i+'"'+(i===selCust?' class="sel"':'')+'><td>'+(k+1)+'</td><td class="r">'+esc(c[0])+(c[2]?'<span class="sub num">'+esc(c[2])+'</span>':'')+'</td><td>'+esc(MS[i]>=0?D.sectors[MS[i]]:'—')+'</td><td class="num cur">'+esc(fmt(C.val[i]))+'</td>'+(P?'<td class="num prv">'+esc(fmt(PV.s.own[i]))+'</td><td class="num">'+growth(C.val[i],PV.s.own[i])+'</td>':'')+(R?'<td class="num tot">'+esc(fmt(C.val[i]+C.oth[i]))+(C.oth[i]?'<span class="so">منها آخرين: '+esc(fmt(C.oth[i]))+'</span>':'')+'</td>'+(P?'<td class="num prv2">'+esc(fmt(PV.s.own[i]+PV.oth[i]))+'</td><td class="num">'+growth(C.val[i]+C.oth[i],PV.s.own[i]+PV.oth[i])+'</td>':''):'')+'<td><span class="pill '+t+'">'+STL[t]+'</span></td></tr>'}).join(''):'<tr><td colspan="'+cols+'" class="empty">لا توجد نتائج.</td></tr>';
   $('moreBtn').classList.toggle('hide',list.length<=shown);
   // donut
   const n=C.nl,Rr=70,L=2*Math.PI*Rr,seg=[[C.ny,'#1e9e3e'],[C.no,'#8b5cf6'],[C.nc,'#f59f00'],[C.nn,'#e03131']];let off=0,dh='';
@@ -303,7 +309,7 @@ function prevInfo(){
   let nb=0,no=0;const oth=new Float64Array(DATA.customers.length);
   for(const r of DATA.rows)if(r[3]===mi&&!isOwn(r))oth[r[0]]+=r[5];
   DATA.customers.forEach((c,i)=>{if(c[3])return;if(s.own[i]>0)nb++;if(oth[i])no++});
-  return{key,s,nb,no};
+  return{key,s,nb,no,oth};
 }
 function renderPrev(C,PV){
   const ids=['pSales','pOth','pOut','pCust','pCustNow'];
