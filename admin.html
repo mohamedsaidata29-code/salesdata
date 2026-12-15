@@ -239,11 +239,11 @@ function render(){
   const R=hasRep();
   $('othCard').classList.toggle('hide',!R);$('chipO').classList.toggle('hide',!R);$('thRep').classList.toggle('hide',!R);$('barLeg').classList.toggle('hide',!R);
   $('kSalesT').textContent='مبيعات المندوب لعملائه الأساسيين';
-  const PV0=prevInfo(),cols=4+(PV0?3:1);
+  const PV0=prevInfo(),cols=3+(PV0?3:1);
   {const mc='<small>('+esc(mLabel(period))+')</small>',mp=PV0?'<small>('+esc(mLabel(PV0.key))+')</small>':'';
    const grp=(t,cls)=>PV0?'<th colspan="3" class="'+cls+'">'+t+'</th>':'<th class="'+cls+'">'+t+'</th>';
    const sub=PV0?'<th>الشهر الحالي'+mc+'</th><th>الشهر السابق'+mp+'</th><th>نسبة النمو<small>(%)</small></th>':'';
-   $('custHead').innerHTML='<tr><th rowspan="'+(PV0?2:1)+'">#</th><th rowspan="'+(PV0?2:1)+'">اسم العميل</th><th rowspan="'+(PV0?2:1)+'">القطاع</th>'+grp(R?'مبيعات العميل (المندوب الأساسي + مندوب آخر)':'المبيعات','g1')+'<th rowspan="'+(PV0?2:1)+'">حالة البيع</th></tr>'+(PV0?'<tr>'+sub+'</tr>':'');}
+   $('custHead').innerHTML='<tr><th rowspan="'+(PV0?2:1)+'">#</th><th rowspan="'+(PV0?2:1)+'">اسم العميل</th>'+grp(R?'مبيعات العميل (المندوب الأساسي + مندوب آخر)':'المبيعات','g1')+'<th rowspan="'+(PV0?2:1)+'">حالة البيع</th></tr>'+(PV0?'<tr>'+sub+'</tr>':'');}
   $('cmpChip').classList.toggle('hide',!PV0);if(PV0)$('cmpM').textContent=mLabel(PV0.key);
   if(!DATA||!DATA.customers.length){
     ['kSales','kCust','kItems','kOut','kOth'].forEach(k=>$(k).textContent='—');$('kSalesN').textContent='';$('kOutV').textContent='';$('kOthN').textContent='';['pSales','pOth','pOut','pCust','pCustNow'].forEach(k=>$(k).textContent='');
@@ -259,7 +259,7 @@ function render(){
   // table
   const ql=query.trim().toLowerCase(),list=[];
   D.customers.forEach((c,i)=>{const t=C.st(i);if(t==='x'&&!C.sold(i))return;if(filter!=='all'&&filter!==t)return;if(ql&&!(c[0]+' '+c[1]+' '+(c[2]||'')).toLowerCase().includes(ql))return;list.push(i)});
-  $('custBody').innerHTML=list.length?list.slice(0,shown).map((i,k)=>{const c=D.customers[i],t=C.st(i);return '<tr data-i="'+i+'"'+(i===selCust?' class="sel"':'')+'><td>'+(k+1)+'</td><td class="r">'+esc(c[0])+(c[2]?'<span class="sub num">'+esc(c[2])+'</span>':'')+'</td><td>'+esc(MS[i]>=0?D.sectors[MS[i]]:'—')+'</td>'+cell(C.val[i],C.oth[i],'cur')+(P?cell(PV.s.own[i],PV.oth[i],'prv')+'<td class="num">'+growth(C.val[i]+C.oth[i],PV.s.own[i]+PV.oth[i])+'</td>':'')+'<td><span class="pill '+t+'">'+STL[t]+'</span></td></tr>'}).join(''):'<tr><td colspan="'+cols+'" class="empty">لا توجد نتائج.</td></tr>';
+  $('custBody').innerHTML=list.length?list.slice(0,shown).map((i,k)=>{const c=D.customers[i],t=C.st(i);return '<tr data-i="'+i+'"'+(i===selCust?' class="sel"':'')+'><td>'+(k+1)+'</td><td class="r">'+esc(c[0])+(c[2]?'<span class="sub num">'+esc(c[2])+'</span>':'')+'</td>'+cell(C.val[i],C.oth[i],'cur')+(P?cell(PV.s.own[i],PV.oth[i],'prv')+'<td class="num">'+growth(C.val[i]+C.oth[i],PV.s.own[i]+PV.oth[i])+'</td>':'')+'<td><span class="pill '+t+'">'+STL[t]+'</span></td></tr>'}).join(''):'<tr><td colspan="'+cols+'" class="empty">لا توجد نتائج.</td></tr>';
   $('moreBtn').classList.toggle('hide',list.length<=shown);
   // donut
   const n=C.nl,Rr=70,L=2*Math.PI*Rr,seg=[[C.ny,'#1e9e3e'],[C.no,'#8b5cf6'],[C.nc,'#f59f00'],[C.nn,'#e03131']];let off=0,dh='';
