@@ -57,6 +57,7 @@ select,.inp{background:var(--card);border:1px solid var(--line);border-radius:12
   <div id="adminSide" class="hide" style="display:flex;flex-direction:column;gap:12px">
     <label class="sbtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 20h16"/></svg>رفع ملف العملاء (Excel)<input type="file" id="fCust" accept=".xlsx,.xls,.xlsb,.csv"></label>
     <label class="sbtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 20h16"/></svg>رفع ملف المبيعات (Excel)<input type="file" id="fSales" accept=".xlsx,.xls,.xlsb,.csv"></label>
+    <label class="sbtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 20h16"/></svg>رفع ملف مجموعات الشركات (Excel)<input type="file" id="fGrp" accept=".xlsx,.xls,.xlsb,.csv"></label>
   </div>
   <div class="grow"></div>
   <div class="sinfo" id="sinfo">جارٍ التحميل…</div>
@@ -149,6 +150,15 @@ select,.inp{background:var(--card);border:1px solid var(--line);border-radius:12
 .tbl.t2 thead{position:sticky;top:0;z-index:2}.tbl.t2 th{position:static;border:1px solid #2d4a78}.tbl.t2 th.g1{background:#1d5fbf}.tbl.t2 th.g2{background:#6a3fc7}
 .tbl td.tot{background:light-dark(#f1eaff,#241c3d);font-weight:800}.tbl td.prv2{background:light-dark(#f7f3fd,#1f1a2b)}
 .tbl.t2{font-size:14.5px}.tbl.t2 th{padding:8px 6px}.tbl.t2 td{padding:8px 6px}
+.gsub{color:var(--mut);font-weight:600;font-size:14px;margin-top:4px}
+.gk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.gkc{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:14px;padding:12px 16px;background:light-dark(#fafcff,#0f1829)}
+.gkc{position:relative;padding-inline-end:76px;min-height:86px}.gic{position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%);width:50px;height:50px;border-radius:14px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.gkc span{display:block;font-weight:700;color:var(--mut);font-size:14px}.gkc b{display:block;font-size:26px;font-weight:800;color:var(--c)}.gkc small{display:block;font-size:11.5px;color:var(--mut)}
+.ggrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:1100px){.ggrid{grid-template-columns:1fr}.gk{grid-template-columns:1fr}}
+.tbl.gt td{padding:8px 8px}.tbl.gt td.r{white-space:nowrap;direction:ltr;text-align:right}.gpb{display:flex;align-items:center;gap:8px}.gpb i{flex:1;height:8px;border-radius:6px;background:var(--line);overflow:hidden;min-width:60px}.gpb i b{display:block;height:100%;background:linear-gradient(90deg,#1677ff,#8b5cf6);border-radius:6px}.gpb em{font-style:normal;font-weight:800;min-width:48px;direction:ltr;text-align:end}
+.gbars{display:flex;flex-direction:column;gap:9px}.gbr{display:grid;grid-template-columns:minmax(90px,38%) 1fr;gap:8px;align-items:center;font-size:13.5px}.gbr span{direction:ltr;text-align:right;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gbr div{display:flex;align-items:center;gap:6px}.gbr i{display:block;height:18px;border-radius:5px;background:linear-gradient(90deg,#1677ff,#4c8dff);min-width:3px}.gbr:nth-child(odd) i{background:linear-gradient(90deg,#8b5cf6,#a78bfa)}.gbr em{font-style:normal;font-weight:800;font-size:12.5px}
 .gr{font-weight:800;white-space:nowrap;direction:ltr;unicode-bidi:isolate;display:inline-block}
 .tbl tbody tr{cursor:pointer}.tbl tbody tr:hover{background:light-dark(#f3f7fd,#18243a)}
 .tbl tbody tr.sel{background:light-dark(#d6e6ff,#1c3460)}
@@ -189,6 +199,18 @@ select,.inp{background:var(--card);border:1px solid var(--line);border-radius:12
         <div class="bhead"><h2 id="detTitle"></h2><button class="closeb" id="detClose" aria-label="إغلاق">×</button></div>
         <div class="wrap" style="max-height:none"><table class="tbl dt"><thead><tr><th>القطاع</th><th>الصنف</th><th id="thRep" class="hide">المندوب</th><th>الكمية</th><th>القيمة</th></tr></thead><tbody id="detBody"></tbody></table></div>
       </div>
+  <div class="card box hide" id="grpCard">
+    <div class="bhead"><div><h2>مبيعات مجموعات الشركات</h2><div class="gsub" id="grpSub"></div></div><select id="grpRep" class="hide" aria-label="المندوب"></select></div>
+    <div class="gk">
+      <div class="gkc" style="--c:#1677ff"><i class="gic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg></i><span>إجمالي مبيعات المجموعات</span><b class="num" id="gkSales">—</b></div>
+      <div class="gkc" style="--c:#8b5cf6"><i class="gic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V5l8-2v18M12 8h8v13M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2M2 21h20"/></svg></i><span>عدد مجموعات الشركات</span><b class="num" id="gkCnt">—</b></div>
+      <div class="gkc" style="--c:#1e9e3e"><i class="gic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.8-.2 5 1.4 5.5 4.4"/></svg></i><span>عدد العملاء المحققين</span><b class="num" id="gkCust">—</b><small>مجموع عملاء كل مجموعة (العميل ممكن يتكرر)</small></div>
+    </div>
+    <div class="ggrid">
+      <div class="wrap"><table class="tbl gt"><thead><tr><th>#</th><th>كود المجموعة</th><th>اسم مجموعة الشركات</th><th>المبيعات المحققة</th><th>عدد العملاء المحققين</th><th>نسبة من الإجمالي</th></tr></thead><tbody id="grpBody"></tbody></table></div>
+      <div class="gbars" id="grpBars"></div>
+    </div>
+  </div>
   <section class="grid">
     <div class="col">
       <div class="card box"><div class="bhead"><h2>المبيعات حسب القطاع</h2></div><div class="leg hide" id="barLeg" style="flex-direction:row;gap:16px;font-size:14px;margin-bottom:4px"><div><i style="background:#1677ff"></i>المندوب</div><div><i style="background:#8b5cf6"></i>مندوبين آخرين</div></div><div class="bars" id="bars"></div><div class="blab" id="blab"></div></div>
@@ -235,7 +257,24 @@ function compute(){
   return{val,oth,total,totalO,items:items.size,sec,secO,ny,no,nn:nl-ny-no-nc,nc,nl,nx,vx,nOth,sold,st,pm};
 }
 const STL={y:'مباع لهم',c:'إشعار',o:'مندوب آخر فقط',n:'غير مباع لهم',x:'خارج القائمة'};
+let grpSel='';
+function renderGroups(){
+  const card=$('grpCard'),G=DATA&&DATA.groups;
+  if(!G||!G.length){card.classList.add('hide');return}card.classList.remove('hide');
+  const reps=[...new Map(G.map(r=>[r[0],r[1]])).entries()].filter(x=>x[0]||x[1]),sel=$('grpRep');
+  if(reps.length>1){if(sel.options.length!==reps.length+1){sel.innerHTML='<option value="">كل المناديب</option>'+reps.map(([c,n])=>'<option value="'+esc(c)+'">'+esc(n?n+' ('+c+')':c)+'</option>').join('');sel.value=grpSel}sel.classList.remove('hide')}else{sel.classList.add('hide');grpSel=''}
+  const rows=G.filter(r=>!grpSel||r[0]===grpSel),m=new Map();
+  for(const r of rows){const k=r[3]||r[4];const o=m.get(k)||{c:r[3],n:r[4],v:0,k:0};o.v+=r[5];o.k+=r[6];m.set(k,o)}
+  const L=[...m.values()].sort((a,b)=>b.v-a.v),tot=L.reduce((a,b)=>a+b.v,0),cust=L.reduce((a,b)=>a+b.k,0),mx=L.length?Math.max(...L.map(x=>x.v),1):1;
+  const one=reps.length===1?reps[0]:(grpSel?reps.find(x=>x[0]===grpSel):null),comps=[...new Set(rows.map(r=>r[2]).filter(Boolean))];
+  const at=DATA.groupsAt?new Date(DATA.groupsAt):null;
+  $('grpSub').textContent=[one?'المندوب: '+(one[1]?one[1]+' ('+one[0]+')':one[0]):'',comps.length?'القطاع: '+comps.join('، '):'',at?'آخر رفع: '+at.toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric'}):''].filter(Boolean).join(' · ');
+  $('gkSales').textContent=fmt(tot)+' جنيه';$('gkCnt').textContent=fmt(L.length);$('gkCust').textContent=fmt(cust);
+  $('grpBody').innerHTML=L.map((x,i)=>{const p=tot?x.v/tot*100:0;return '<tr><td>'+(i+1)+'</td><td class="num">'+esc(x.c||'—')+'</td><td class="r">'+esc(x.n)+'</td><td class="num"><b>'+esc(fmt(x.v))+'</b></td><td class="num">'+esc(fmt(x.k))+'</td><td><div class="gpb"><i><b style="width:'+Math.max(0,Math.min(100,p)).toFixed(1)+'%"></b></i><em>'+p.toFixed(1)+'%</em></div></td></tr>'}).join('')+'<tr style="font-weight:800;background:light-dark(#eef3fa,#16213a)"><td></td><td></td><td class="r">الإجمالي</td><td class="num">'+esc(fmt(tot))+'</td><td class="num">'+esc(fmt(cust))+'</td><td>100%</td></tr>';
+  $('grpBars').innerHTML='<div style="font-weight:800;margin-bottom:4px">أعلى '+Math.min(10,L.length)+' مجموعات شركات من حيث المبيعات</div>'+L.slice(0,10).map(x=>'<div class="gbr"><span title="'+esc(x.n)+'">'+esc(x.n)+'</span><div><i style="width:'+(Math.max(x.v,0)/mx*78).toFixed(1)+'%"></i><em class="num">'+esc(fmt(x.v))+'</em></div></div>').join('');
+}
 function render(){
+  renderGroups();
   const R=hasRep();
   $('othCard').classList.toggle('hide',!R);$('chipO').classList.toggle('hide',!R);$('thRep').classList.toggle('hide',!R);$('barLeg').classList.toggle('hide',!R);
   $('kSalesT').textContent='مبيعات المندوب لعملائه الأساسيين';
@@ -395,6 +434,7 @@ $('moreBtn').onclick=()=>{shown+=300;render()};
 $('custBody').onclick=e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;selCust=+tr.dataset.i;render();$('detail').scrollIntoView({behavior:'smooth',block:'nearest'})};
 $('dropBody').onclick=e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;selCust=+tr.dataset.i;render();$('detail').scrollIntoView({behavior:'smooth',block:'nearest'})};
 $('detClose').onclick=()=>{selCust=-1;render()};
+$('grpRep').onchange=e=>{grpSel=e.target.value;renderGroups()};
 
 /* ---------- admin: Excel parsing ---------- */
 const norm=s=>String(s??'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\s_\-.#:/()]+/g,'');
@@ -405,14 +445,19 @@ const ALIAS={
   sector:['sectorname','اسمالقطاع','القطاع','قطاع','sector','division','segment','businessline','الخط','القسم'],
   item:['اسمالصنف','الصنف','صنف','materialname','materialdesc','itemdescription','item','itemname','material','materialdescription','product','productname','description','الماده'],
   qty:['الكميه','كميه','qty','quantity','billedquantity','billingqty','invoicedquantity','units'],
-  value:['صافيالقيمه','صافيالمبيعات','netsales','netsalesvalue','salesvalue','netvalue','القيمه','قيمه','المبيعات','اجماليالمبيعات','صافيالمبيعات','المبلغ','value','amount','netvalue','sales','salesvalue','total','netamount','revenue'],
+  gcode:['materialgroup','كودالمجموعه','groupcode','كودمجموعهالشركات','mgroup','matkl'],
+  gname:['materialgroupname','اسمالمجموعه','groupname','اسممجموعهالشركات','مجموعهالشركات','المجموعه'],
+  gcust:['achievedcustomers','عددالعملاءالمحققين','عددالعملاء','customerscount','nocustomers'],
+  value:['achievedsales','المبيعاتالمحققه','صافيالقيمه','صافيالمبيعات','netsales','netsalesvalue','salesvalue','netvalue','القيمه','قيمه','المبيعات','اجماليالمبيعات','صافيالمبيعات','المبلغ','value','amount','netvalue','sales','salesvalue','total','netamount','revenue'],
   stype:['saletype','نوعالبيعه','salescategory'],
   repName:['actualsalesrepname','اسمالمندوب','salesrepname','repname','salesemployeename','salesmanname','اسممندوبالمبيعات'],
   rep:['actualsalesrep','المندوب','مندوب','اسمالمندوب','مندوبالمبيعات','salesrep','salesman','salesperson','salesemployee','salesemployeename','representative','rep','sr','employee','المسئول','المسؤول'],
   date:['التاريخ','تاريخ','الشهر','شهر','date','billingdate','invoicedate','month','period','postingdate']};
 const FIELDS={cust:[['name','اسم العميل',1],['code','كود العميل',0],['company','الشركة',0],['rep','المندوب',0]],
-  sales:[['name','العميل',1],['code','كود العميل',0],['company','الشركة',0],['sector','القطاع',0],['item','الصنف',1],['qty','الكمية',0],['value','القيمة',1],['rep','المندوب (كود)',0],['repName','اسم المندوب',0],['stype','نوع البيعة',0],['date','التاريخ / الشهر',0]]};
-const UP={cust:null,sales:null,self:null};
+  sales:[['name','العميل',1],['code','كود العميل',0],['company','الشركة',0],['sector','القطاع',0],['item','الصنف',1],['qty','الكمية',0],['value','القيمة',1],['rep','المندوب (كود)',0],['repName','اسم المندوب',0],['stype','نوع البيعة',0],['date','التاريخ / الشهر',0]],
+  grp:[['gname','اسم مجموعة الشركات',1],['gcode','كود المجموعة',0],['value','المبيعات المحققة',1],['gcust','عدد العملاء المحققين',0],['rep','كود المندوب',0],['repName','اسم المندوب',0],['company','القطاع / الشركة',0]]};
+const KT={cust:'ملف العملاء',sales:'ملف المبيعات',grp:'ملف مجموعات الشركات'};
+const UP={cust:null,sales:null,grp:null,self:null};
 const BAD={value:/return|مرتجع|discount|خصم|tax|ضريب|cost|تكلف|qty|quantity|كميه/,qty:/return|مرتجع|free|مجاني|bonus/,item:/code|كود/,name:/code|كود/};
 function guess(headers,f){const bad=BAD[f],hs=headers.map(h=>{const n=norm(h);return bad&&bad.test(n)?'\u0000':n}),al=ALIAS[f];
   for(const a of al){const i=hs.indexOf(a);if(i>=0)return i}
@@ -437,12 +482,12 @@ function drawMaps(){
   const h=[];
   const reps=repList();
   if(reps.length&&(UP.self==null||!reps.includes(UP.self)))UP.self=defaultRep(reps);
-  for(const kind of['cust','sales']){const u=UP[kind];if(!u)continue;
-    h.push('<div class="map"><h3>'+(kind==='cust'?'ملف العملاء':'ملف المبيعات')+'</h3><div class="fn">'+esc(u.file.name)+' — '+fmt(u.rows.length)+' صف</div>'+
+  for(const kind of['cust','sales','grp']){const u=UP[kind];if(!u)continue;
+    h.push('<div class="map"><h3>'+KT[kind]+'</h3><div class="fn">'+esc(u.file.name)+' — '+fmt(u.rows.length)+' صف</div>'+
       FIELDS[kind].map(([f,lab,req])=>'<div class="mrow"><span>'+lab+(req?' *':'')+'</span><select data-k="'+kind+'" data-f="'+f+'"><option value="-1">— غير موجود —</option>'+u.headers.map((x,i)=>'<option value="'+i+'"'+(u.map[f]===i?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></div>').join('')+
       (kind==='sales'?(reps.length?'<div class="repsel"><div class="mrow"><span>المندوب الأساسي</span><select id="selfRep">'+(()=>{const L=repLabels();return reps.map(r=>'<option value="'+esc(r)+'"'+(r===UP.self?' selected':'')+'>'+esc(L.get(r)||r)+'</option>').join('')})()+'</select></div><div class="fn" style="margin:0">مبيعاته تظهر كمبيعات المندوب، وباقي المندوبين لنفس العملاء منفصلة.</div></div>':'')+'<div class="sumbox" id="sumBox"></div>':'')+'</div>')}
   $('maps').innerHTML=h.join('');updSummary();
-  $('publish').disabled=!UP.sales&&!UP.cust;
+  $('publish').disabled=!UP.sales&&!UP.cust&&!UP.grp;
 }
 $('maps').onchange=e=>{const s=e.target;if(s.id==='selfRep'){UP.self=s.value;updSummary();return}if(s.dataset.k){UP[s.dataset.k].map[s.dataset.f]=+s.value;if(s.dataset.f==='rep'||s.dataset.f==='name'||s.dataset.f==='code')drawMaps();else updSummary()}};
 function updSummary(){
@@ -470,6 +515,7 @@ function defaultRep(reps){
 }
 $('fCust').onchange=e=>{if(e.target.files[0])readFile('cust',e.target.files[0]);e.target.value=''};
 $('fSales').onchange=e=>{if(e.target.files[0])readFile('sales',e.target.files[0]);e.target.value=''};
+$('fGrp').onchange=e=>{if(e.target.files[0])readFile('grp',e.target.files[0]);e.target.value=''};
 
 /* ---------- GitHub storage ---------- */
 const CFG_KEY='salesdata-gh';
@@ -528,25 +574,31 @@ function build(){
   const rows=[...agg.values()].map(o=>{const a=[o[0],o[1],o[2],o[3],Math.round(o[4]*100)/100,Math.round(o[5]*100)/100];if(useR)a.push(o[6]);return a});
   return{customers,sectors,items,months,reps,self,selfName:useR&&self>=0?reps[self]:'',rows};
 }
+function buildGroups(){
+  const{rows,map}=UP.grp,c=(r,i)=>i>=0?String(r[i]??'').trim():'',out=[];
+  for(const r of rows){const n=c(r,map.gname),g=c(r,map.gcode);if(!n&&!g)continue;
+    out.push([c(r,map.rep),c(r,map.repName),c(r,map.company),g,n||g,Math.round(toNum(r[map.value])*100)/100,map.gcust>=0?Math.round(toNum(r[map.gcust])):0])}
+  return out;
+}
 async function publish(){
   if(!CFG.user||!CFG.tok){$('pubStatus').textContent='اربط حساب GitHub أولاً من الإعدادات بالأعلى.';$('setBox').open=true;return}
-  for(const kind of['cust','sales']){const u=UP[kind];if(!u)continue;for(const[f,lab,req]of FIELDS[kind])if(req&&u.map[f]<0){$('pubStatus').textContent='اختر عمود «'+lab+'» في '+(kind==='cust'?'ملف العملاء':'ملف المبيعات');return}}
+  for(const kind of['cust','sales','grp']){const u=UP[kind];if(!u)continue;for(const[f,lab,req]of FIELDS[kind])if(req&&u.map[f]<0){$('pubStatus').textContent='اختر عمود «'+lab+'» في '+KT[kind];return}}
   const btn=$('publish');btn.disabled=true;const st=$('pubStatus');
   try{
-    const D=build();if(!D.customers.length){st.textContent='لم يتم العثور على عملاء في الملف.';btn.disabled=false;return}
+    const D=build();D.groups=UP.grp?buildGroups():(DATA&&DATA.groups)||null;D.groupsAt=UP.grp?new Date().toISOString():(DATA&&DATA.groupsAt)||'';if(!D.customers.length&&!UP.grp){st.textContent='لم يتم العثور على عملاء في الملف.';btn.disabled=false;return}
     const now=new Date(),ver=now.getTime().toString(36);D.ver=ver;D.updatedAt=now.toISOString();
     const stamp=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+'_'+pad(now.getHours())+pad(now.getMinutes());
-    for(const kind of['cust','sales']){const u=UP[kind];if(!u)continue;
+    for(const kind of['cust','sales','grp']){const u=UP[kind];if(!u)continue;
       st.textContent='جارٍ حفظ '+u.file.name+' في مستودعك الخاص…';
       const safe=u.file.name.replace(/[^\w.\-؀-ۿ ]+/g,'_');
-      await putFile(CFG.files,'excel/'+stamp+'_'+(kind==='cust'?'عملاء':'مبيعات')+'_'+safe,b64bytes(new Uint8Array(await u.file.arrayBuffer())),'Upload '+safe)}
+      await putFile(CFG.files,'excel/'+stamp+'_'+({cust:'عملاء',sales:'مبيعات',grp:'مجموعات'}[kind])+'_'+safe,b64bytes(new Uint8Array(await u.file.arrayBuffer())),'Upload '+safe)}
     st.textContent='جارٍ نشر الأرقام…';
     await putFile(CFG.site,'data.json',b64bytes(new TextEncoder().encode(JSON.stringify(D))),'Update sales data '+stamp);
     st.textContent='تم النشر ✓ — تظهر الأرقام الجديدة للمستخدمين خلال دقيقة تقريباً بعد الضغط على «تحديث».';
-    UP.cust=null;UP.sales=null;drawMaps();
+    UP.cust=null;UP.sales=null;UP.grp=null;drawMaps();
     DATA=D;loadedVer=ver;fillMonths();sideInfo();render();listFiles();
   }catch(e){st.textContent='تعذّر النشر — تأكد من الإعدادات وصلاحيات المفتاح ('+e.message+').'}
-  btn.disabled=!UP.sales&&!UP.cust;
+  btn.disabled=!UP.sales&&!UP.cust&&!UP.grp;
 }
 $('publish').onclick=publish;
 let FILES=[];
