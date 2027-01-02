@@ -629,8 +629,10 @@ function build(){
       const s=idx(sectors,sM,cell(r,map.sector)),it=idx(items,iM,cell(r,map.item)),mo=map.date>=0?toMonth(r[map.date]):'';
       const m=mo?idx(months,mM,mo):-1,k=ci+'|'+s+'|'+it+'|'+m+'|'+ri;
       const o=agg.get(k)||[ci,s,it,m,0,0,ri];o[4]+=toNum(r[map.qty]??0)*(map.qty>=0?1:0);o[5]+=toNum(r[map.value]);agg.set(k,o)}}
-  else if(DATA){const re=DATA.customers.map(c=>{let i=byKey.get(key(c[2],c[0]));if(i==null)i=byKey.get('n:'+norm(c[0]));return i??addC(c[0],c[1],c[2],c[3])});
-    return{customers,sectors:DATA.sectors,items:DATA.items,months:DATA.months,reps:DATA.reps||[],self:DATA.self??-1,selfName:DATA.selfName||'',rows:DATA.rows.map(r=>r.length>6?[re[r[0]],r[1],r[2],r[3],r[4],r[5],r[6]]:[re[r[0]],r[1],r[2],r[3],r[4],r[5]])}}
+  else if(DATA){const re=DATA.customers.map(c=>{let i=byKey.get(key(c[2],c[0]));if(i==null)i=byKey.get('n:'+norm(c[0]));return i});
+    const own=r=>r.length<=6||r[6]===(DATA.self??-1),rows=[];
+    for(const r of DATA.rows){let ci=re[r[0]];if(ci==null){if(!own(r))continue;const c=DATA.customers[r[0]];ci=re[r[0]]=addC(c[0],c[1],c[2],1)}rows.push(r.length>6?[ci,r[1],r[2],r[3],r[4],r[5],r[6]]:[ci,r[1],r[2],r[3],r[4],r[5]])}
+    return{customers,sectors:DATA.sectors,items:DATA.items,months:DATA.months,reps:DATA.reps||[],self:DATA.self??-1,selfName:DATA.selfName||'',rows}}
   const useR=reps.length>0,self=useR?reps.indexOf(UP.self):-1;
   if(useR){const L=repLabels();for(let i=0;i<reps.length;i++)reps[i]=L.get(reps[i])||reps[i]}
   const rows=[...agg.values()].map(o=>{const a=[o[0],o[1],o[2],o[3],Math.round(o[4]*100)/100,Math.round(o[5]*100)/100];if(useR)a.push(o[6]);return a});
